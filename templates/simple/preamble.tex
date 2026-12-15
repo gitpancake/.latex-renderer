@@ -1,0 +1,39 @@
+% Look ported from https://github.com/zachscrivena/simple-resume-cv (Unlicense, Zach Scrivena), for Tectonic (XeTeX)
+\documentclass[letterpaper,10pt]{article}
+
+\usepackage[left=0.7in,right=0.7in,top=0.6in,bottom=0.45in,nohead,includefoot]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage[hidelinks]{hyperref}
+\usepackage[none]{hyphenat}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\raggedbottom
+\raggedright
+
+\newif\ifcvunderheading
+\newcommand{\cvblock}{\global\cvunderheadingfalse}
+\newcommand{\cvname}[1]{{\centering\textbf{\fontsize{28}{33.6}\selectfont #1}\par}}
+\newcommand{\cvcontact}[1]{{\centering\fontsize{8.6}{10.3}\selectfont #1\par}\vspace{6pt}}
+\newcommand{\cvsection}[1]{%
+  \vspace{7pt}{\fontsize{9}{11}\selectfont\textbf{\MakeUppercase{#1}}\par}\vspace{1pt}\hrule height 0.4pt\vspace{3pt}%
+  \global\cvunderheadingtrue}
+
+\newcommand{\cvrole}[2]{%
+  \ifcvunderheading\else\vspace{3pt}\fi\cvblock
+  {\fontsize{8.6}{10.3}\selectfont
+  \if\relax\detokenize{#2}\relax
+    \noindent #1\par
+  \else
+    \noindent #1\hfill #2\par
+  \fi}%
+}
+\newcommand{\cvdescriptor}[1]{\cvblock{\fontsize{8.6}{10.3}\selectfont\noindent\textit{#1}\par}}
+\newcommand{\cvbullet}[1]{\cvblock%
+  {\fontsize{8.6}{10.3}\selectfont\leftskip=1.4em\noindent\hskip-1.4em\makebox[1.4em][l]{\raisebox{0.15em}{\fontsize{6.5}{7.8}\selectfont\char"25A0}}#1\par}}
+\newcommand{\cvlead}[2]{\cvblock{\fontsize{8.6}{10.3}\selectfont\noindent\textbf{#1}#2\par}}
+\newcommand{\cvparagraph}[1]{\cvblock{\fontsize{8.6}{10.3}\selectfont\noindent #1\par}\vspace{6pt}}
+\newcommand{\cvpagebreak}{\newpage}
+
+\begin{document}

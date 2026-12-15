@@ -1,0 +1,36 @@
+% Look ported from https://github.com/dnl-blkv/mcdowell-cv (MIT, Daniil Belyakov), for Tectonic (XeTeX)
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage[left=0.75in,top=0.6in,right=0.75in,bottom=0.6in]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage[hidelinks]{hyperref}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\raggedbottom
+
+\newif\ifcvunderheading
+\newcommand{\cvblock}{\global\cvunderheadingfalse}
+\newcommand{\cvname}[1]{{\centering\textbf{\LARGE\scshape #1}\par}\vspace{2pt}}
+\newcommand{\cvcontact}[1]{{\centering\small #1\par}\vspace{4pt}}
+\newcommand{\cvsection}[1]{%
+  \vspace{6pt}{\hspace{6pt}\textbf{\scshape #1}\par}\vspace{1pt}\hrule height 0.5pt\vspace{2pt}%
+  \global\cvunderheadingtrue}
+
+\newcommand{\cvrole}[2]{%
+  \ifcvunderheading\else\vspace{5pt}\fi\cvblock
+  \if\relax\detokenize{#2}\relax
+    \noindent\hspace{9pt}#1\par
+  \else
+    {\noindent\hspace{9pt}\begin{minipage}{\dimexpr\linewidth-9pt}#1\hfill #2\end{minipage}\par}%
+  \fi
+}
+\newcommand{\cvdescriptor}[1]{\cvblock\noindent\hspace{9pt}\textit{#1}\par}
+\newcommand{\cvbullet}[1]{\cvblock%
+  {\leftskip=1.5em\noindent\hskip-0.9em\makebox[0.9em][l]{\textbullet}#1\par}}
+\newcommand{\cvlead}[2]{\cvblock\noindent\hspace{9pt}\textbf{#1}#2\par}
+\newcommand{\cvparagraph}[1]{\cvblock\noindent\hspace{9pt}#1\par\vspace{6pt}}
+\newcommand{\cvpagebreak}{\newpage}
+
+\begin{document}

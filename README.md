@@ -72,9 +72,59 @@ Platform and payments
 | `**Lead:** text` | a bold lead line |
 | `***` | a page break |
 
+## Templates
+
+Pick a design with `--template <name>`. The default is `sb2nov`. Every one is single column, so applicant tracking systems read it safely. Each is a port of the look of an open-source template: the licence and source commit are in `templates/<name>/NOTICE`. All six render the sample at one page.
+
+```sh
+~/.latex-renderer/cv-publish.py --template jake cv.md cv.pdf
+```
+
+<!-- gallery:start -->
+
+### `billryan`
+
+![billryan template](docs/screenshots/billryan.png)
+
+[Source](https://github.com/billryan/resume) · MIT
+
+### `jake`
+
+![jake template](docs/screenshots/jake.png)
+
+[Source](https://github.com/jakegut/resume) · MIT
+
+### `latexcv-classic`
+
+![latexcv-classic template](docs/screenshots/latexcv-classic.png)
+
+[Source](https://github.com/jankapunkt/latexcv) · MIT
+
+### `mcdowell`
+
+![mcdowell template](docs/screenshots/mcdowell.png)
+
+[Source](https://github.com/dnl-blkv/mcdowell-cv) · MIT
+
+### `sb2nov`
+
+![sb2nov template](docs/screenshots/sb2nov.png)
+
+[Source](https://github.com/sb2nov/resume) · MIT
+
+### `simple`
+
+![simple template](docs/screenshots/simple.png)
+
+[Source](https://github.com/zachscrivena/simple-resume-cv) · Unlicense
+
+<!-- gallery:end -->
+
+The gallery is generated: `./make-screenshots.py` re-renders `tests/fixtures/sample-cv.md` under every folder in `templates/`. A new design is a new folder with a `preamble.tex` and a `NOTICE`.
+
 ## Change the design
 
-The whole look is `template/preamble.tex`. Edit a macro and re-render. The macros:
+The look of a template is `templates/<name>/preamble.tex`. Edit a macro and re-render. The macros:
 
 | Macro | Used for |
 | --- | --- |
@@ -104,7 +154,7 @@ The compile tests skip themselves when `tectonic` or `pdfinfo` is missing.
 
 ## Credits
 
-The preamble is adapted from [sb2nov/resume](https://github.com/sb2nov/resume) by Sourabh Bajaj, MIT licensed, ported to Tectonic (XeTeX).
+Each template is adapted from an open-source project, ported to Tectonic (XeTeX): see the gallery for the sources and licences, and `templates/<name>/NOTICE` for the full licence texts.
 
 ## License
 
