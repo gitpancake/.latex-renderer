@@ -2,7 +2,7 @@
 
 Markdown CV in, typeset PDF out. `cv-publish.py` turns a small markdown subset into LaTeX and compiles it with [Tectonic](https://tectonic-typesetting.github.io/), so a CV is plain text you can diff, and the look lives in one preamble file.
 
-![Rendered sample CV](docs/sample-cv.png)
+![Rendered sample CV](docs/screenshots/sb2nov.png)
 
 The image is `tests/fixtures/gallery-cv.md`, a made-up CV.
 
