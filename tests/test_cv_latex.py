@@ -1,3 +1,4 @@
+import os
 import re
 import shutil
 import subprocess
@@ -193,6 +194,30 @@ class CompileTests(unittest.TestCase):
             self.assertIn(literal, text)
         positions = [text.index(word) for word in ("Jane Example", "Experience", "Staff Engineer", "Education", "Skills")]
         self.assertEqual(positions, sorted(positions))
+
+    def test_pages_that_level_zero_misses_exits_1_and_still_writes_the_pdf(self):
+        done, out = self.publish("sample-cv.md", "--pages", "2")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("— 1 page(s)", done.stdout)
+        self.assertTrue(out.exists())
+
+    def test_watch_with_pages_renders_instead_of_rejecting_the_flags(self):
+        stubs = Path(tempfile.mkdtemp())
+        for opener in ("open", "xdg-open"):
+            (stubs / opener).write_text("#!/bin/sh\n")
+            (stubs / opener).chmod(0o755)
+        out = Path(tempfile.mkdtemp()) / "out.pdf"
+        watcher = subprocess.Popen(
+            [sys.executable, str(SCRIPTS / "cv-publish.py"), "--watch", "--pages", "1", str(FIXTURES / "sample-cv.md"), str(out)],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            env={**os.environ, "PATH": f"{stubs}:{os.environ['PATH']}"},
+        )
+        try:
+            line = watcher.stdout.readline()
+        finally:
+            watcher.kill()
+            watcher.wait()
+        self.assertIn("1 page(s)", line)
 
     def line_of(self, text, needle):
         return next(line for line in text.splitlines() if needle in line)

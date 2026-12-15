@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from cv_latex import DEFAULT_TEMPLATE, render_tex, template_preamble
+from cv_latex import DEFAULT_TEMPLATE, loosest_spacing_for, render_tex, template_preamble
 from cv_markdown import without_cover_letters
 from cv_watch import has_changed
 
@@ -61,8 +61,23 @@ def page_count(pdf: Path) -> int:
     raise RenderError(f"pdfinfo reported no page count for {pdf}")
 
 
-def render(variant: Path, output: Path, template: str) -> int:
-    compile_pdf(render_tex(without_cover_letters(variant.read_text()), template), output)
+def render(variant: Path, output: Path, template: str, pages: int | None = None) -> int:
+    markdown = without_cover_letters(variant.read_text())
+    if pages is None:
+        compile_pdf(render_tex(markdown, template), output)
+        return page_count(output)
+
+    with tempfile.TemporaryDirectory() as workdir:
+        compiled: dict = {}
+
+        def compile_at(spacing) -> int:
+            trial = Path(workdir) / f"{len(compiled)}.pdf"
+            compile_pdf(render_tex(markdown, template, spacing), trial)
+            compiled[spacing] = trial
+            return page_count(trial)
+
+        chosen = loosest_spacing_for(pages, compile_at)
+        shutil.copyfile(compiled[chosen], output)
     return page_count(output)
 
 
@@ -74,7 +89,7 @@ def open_in_viewer(pdf: Path) -> None:
         print(f"cv-publish: {opener} not found, open {pdf} yourself", flush=True)
 
 
-def watch(variant: Path, output: Path, template: str) -> None:
+def watch(variant: Path, output: Path, template: str, pages: int | None) -> None:
     last_seen = None
     opened = False
     while True:
@@ -87,12 +102,12 @@ def watch(variant: Path, output: Path, template: str) -> None:
             last_seen = modified
             started = time.monotonic()
             try:
-                pages = render(variant, output, template)
+                page_total = render(variant, output, template, pages)
             except Exception as error:
                 print(f"cv-publish: {error}", flush=True)
             else:
                 seconds = time.monotonic() - started
-                print(f"{time.strftime('%H:%M:%S')}  {pages} page(s)  {seconds:.1f}s", flush=True)
+                print(f"{time.strftime('%H:%M:%S')}  {page_total} page(s)  {seconds:.1f}s", flush=True)
                 if not opened:
                     open_in_viewer(output)
                     opened = True
@@ -104,7 +119,7 @@ def main() -> None:
     parser.add_argument("variant", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--template", default=DEFAULT_TEMPLATE, help=f"design to render with (default {DEFAULT_TEMPLATE})")
-    parser.add_argument("--pages", type=int, help="exit 1 if the PDF has a different page count")
+    parser.add_argument("--pages", type=int, help="loosen the spacing to fill N pages; exit 1 if the PDF cannot have N pages")
     parser.add_argument("--watch", action="store_true", help="re-render each time the markdown is saved")
     args = parser.parse_args()
     if not args.variant.exists():
@@ -115,16 +130,14 @@ def main() -> None:
     except ValueError as error:
         sys.exit(f"cv-publish: {error}")
 
-    if args.watch and args.pages is not None:
-        parser.error("--pages cannot be used with --watch")
     if args.watch:
         try:
-            watch(args.variant, args.output, args.template)
+            watch(args.variant, args.output, args.template, args.pages)
         except KeyboardInterrupt:
             sys.exit(0)
 
     try:
-        pages = render(args.variant, args.output, args.template)
+        pages = render(args.variant, args.output, args.template, args.pages)
     except RenderError as error:
         sys.exit(f"cv-publish: {error}")
     print(f"{args.output} — {pages} page(s)")

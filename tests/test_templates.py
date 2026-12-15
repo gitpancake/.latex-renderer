@@ -1,3 +1,4 @@
+import re
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,16 @@ SOURCE_ORDER = ["Jane Example", "Experience", "Staff Engineer", "Education", "Sk
 
 def pdf_text(pdf):
     return subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True).stdout
+
+
+def lowest_text_fraction(pdf):
+    html = subprocess.run(["pdftotext", "-f", "1", "-l", "1", "-bbox", str(pdf), "-"], capture_output=True, text=True).stdout
+    height = float(re.search(r'<page width="[\d.]+" height="([\d.]+)"', html).group(1))
+    return max(float(m) for m in re.findall(r'yMax="([\d.]+)"', html)) / height
+
+
+def text_line_count(pdf):
+    return len([line for line in pdf_text(pdf).splitlines() if line.strip()])
 
 
 def publish(*args):
@@ -75,6 +86,17 @@ class TemplateRenderTests(unittest.TestCase):
                     done = publish("--template", name, str(GALLERY_FIXTURE), str(Path(workdir) / f"{name}.pdf"))
                     self.assertEqual(done.returncode, 0, done.stderr)
                     self.assertIn("— 1 page(s)", done.stdout)
+
+    def test_pages_fills_further_down_the_page_without_adding_wraps_under_every_template(self):
+        with tempfile.TemporaryDirectory() as workdir:
+            for name in available_templates():
+                with self.subTest(template=name):
+                    plain, fitted = Path(workdir) / f"{name}-plain.pdf", Path(workdir) / f"{name}-fitted.pdf"
+                    self.assertEqual(publish("--template", name, str(FIXTURE), str(plain)).returncode, 0)
+                    done = publish("--template", name, "--pages", "1", str(FIXTURE), str(fitted))
+                    self.assertEqual(done.returncode, 0, done.stderr)
+                    self.assertGreater(lowest_text_fraction(fitted), lowest_text_fraction(plain) + 0.1)
+                    self.assertEqual(text_line_count(fitted), text_line_count(plain))
 
     def test_letter_quotes_curl_under_every_template(self):
         with tempfile.TemporaryDirectory() as workdir:
