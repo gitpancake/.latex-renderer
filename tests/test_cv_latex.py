@@ -200,41 +200,29 @@ class CompileTests(unittest.TestCase):
         self.assertIn("— 1 page(s)", done.stdout)
         self.assertTrue(out.exists())
 
+    def first_watch_line(self, pages):
+        with tempfile.TemporaryDirectory() as workdir:
+            stubs = Path(workdir) / "bin"
+            stubs.mkdir()
+            for opener in ("open", "xdg-open"):
+                (stubs / opener).write_text("#!/bin/sh\n")
+                (stubs / opener).chmod(0o755)
+            watcher = subprocess.Popen(
+                [sys.executable, str(SCRIPTS / "cv-publish.py"), "--watch", "--pages", pages, str(FIXTURES / "sample-cv.md"), str(Path(workdir) / "out.pdf")],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                env={**os.environ, "PATH": f"{stubs}:{os.environ['PATH']}"},
+            )
+            try:
+                return watcher.stdout.readline()
+            finally:
+                watcher.kill()
+                watcher.wait()
+
     def test_watch_with_pages_renders_instead_of_rejecting_the_flags(self):
-        stubs = Path(tempfile.mkdtemp())
-        for opener in ("open", "xdg-open"):
-            (stubs / opener).write_text("#!/bin/sh\n")
-            (stubs / opener).chmod(0o755)
-        out = Path(tempfile.mkdtemp()) / "out.pdf"
-        watcher = subprocess.Popen(
-            [sys.executable, str(SCRIPTS / "cv-publish.py"), "--watch", "--pages", "1", str(FIXTURES / "sample-cv.md"), str(out)],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-            env={**os.environ, "PATH": f"{stubs}:{os.environ['PATH']}"},
-        )
-        try:
-            line = watcher.stdout.readline()
-        finally:
-            watcher.kill()
-            watcher.wait()
-        self.assertIn("1 page(s)", line)
+        self.assertIn("1 page(s)", self.first_watch_line("1"))
 
     def test_watch_with_pages_flags_a_page_count_that_misses_the_target(self):
-        stubs = Path(tempfile.mkdtemp())
-        for opener in ("open", "xdg-open"):
-            (stubs / opener).write_text("#!/bin/sh\n")
-            (stubs / opener).chmod(0o755)
-        out = Path(tempfile.mkdtemp()) / "out.pdf"
-        watcher = subprocess.Popen(
-            [sys.executable, str(SCRIPTS / "cv-publish.py"), "--watch", "--pages", "2", str(FIXTURES / "sample-cv.md"), str(out)],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-            env={**os.environ, "PATH": f"{stubs}:{os.environ['PATH']}"},
-        )
-        try:
-            line = watcher.stdout.readline()
-        finally:
-            watcher.kill()
-            watcher.wait()
-        self.assertIn("(expected 2)", line)
+        self.assertIn("(expected 2)", self.first_watch_line("2"))
 
     def line_of(self, text, needle):
         return next(line for line in text.splitlines() if needle in line)
