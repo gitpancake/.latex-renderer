@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from cv_latex import SPACING_LADDER, curl_double_quotes, document_body, escape, loosest_spacing_for, render_tex, spacing_lines, template_preamble
+from cv_latex import curl_double_quotes, document_body, escape, render_tex, template_preamble
 from cv_markdown import parse, without_cover_letters
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -138,36 +138,30 @@ class LetterStrippingTests(unittest.TestCase):
         self.assertIn("Skills", without_cover_letters(text))
 
 
-class SpacingSearchTests(unittest.TestCase):
-    def search(self, pages, fits_up_to):
-        calls = []
+class PagesFlagLeavesTexAloneTests(unittest.TestCase):
+    def compiled_tex(self, *flags):
+        import importlib.util
+        from unittest import mock
 
-        def compile_at(spacing):
-            calls.append(spacing)
-            return pages if SPACING_LADDER.index(spacing) <= fits_up_to else pages + 1
+        spec = importlib.util.spec_from_file_location("cv_publish", SCRIPTS / "cv-publish.py")
+        publish = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(publish)
+        compiled = []
+        argv = ["cv-publish.py", str(FIXTURES / "sample-cv.md"), str(Path(tempfile.mkdtemp()) / "out.pdf"), *flags]
+        with mock.patch.object(publish, "compile_pdf", lambda tex, output: compiled.append(tex)), \
+                mock.patch.object(publish, "page_count", lambda pdf: 1), \
+                mock.patch.object(sys, "argv", argv):
+            try:
+                publish.main()
+            except SystemExit:
+                pass
+        return compiled
 
-        return loosest_spacing_for(pages, compile_at), calls
-
-    def test_picks_the_last_level_that_still_gives_the_page_count(self):
-        for fits_up_to in range(len(SPACING_LADDER)):
-            with self.subTest(fits_up_to=fits_up_to):
-                chosen, calls = self.search(2, fits_up_to)
-                self.assertEqual(chosen, SPACING_LADDER[fits_up_to])
-                self.assertLessEqual(len(calls), 4)
-
-    def test_returns_level_zero_when_level_zero_misses_the_page_count(self):
-        chosen, calls = self.search(2, -1)
-        self.assertEqual(chosen, SPACING_LADDER[0])
-        self.assertEqual(len(calls), 1)
-
-    def test_level_zero_adds_no_tex_and_the_top_level_stays_below_1_25(self):
-        self.assertEqual(spacing_lines(SPACING_LADDER[0]), "")
-        self.assertLessEqual(max(spread for spread, _ in SPACING_LADDER), 1.25)
-
-    def test_render_without_spacing_is_unchanged(self):
-        expected = template_preamble("sb2nov").read_text() + "\n" + body("# Jane\n") + "\\end{document}\n"
-        self.assertEqual(render_tex("# Jane\n"), expected)
-        self.assertEqual(render_tex("# Jane\n", spacing=SPACING_LADDER[0]), expected)
+    def test_tex_compiled_with_pages_is_the_tex_compiled_without(self):
+        without = self.compiled_tex()
+        self.assertEqual(len(without), 1)
+        self.assertEqual(self.compiled_tex("--pages", "1"), without)
+        self.assertEqual(self.compiled_tex("--pages", "2"), without)
 
 
 @unittest.skipUnless(HAS_TECTONIC, "tectonic, pdfinfo and pdftotext required")
