@@ -36,9 +36,6 @@ class TemplateFolderTests(unittest.TestCase):
                 self.assertRegex(notice, r"(?i)commit")
                 self.assertRegex(notice, r"(?i)permission|unlicense|public domain")
 
-
-@unittest.skipUnless(HAS_TECTONIC, "needs tectonic, pdfinfo and pdftotext")
-class TemplateRenderTests(unittest.TestCase):
     def test_a_path_is_not_a_template_name(self):
         with tempfile.TemporaryDirectory() as workdir:
             done = publish("--template", "../templates/jake", str(FIXTURE), str(Path(workdir) / "o.pdf"))
@@ -51,6 +48,9 @@ class TemplateRenderTests(unittest.TestCase):
         for name in EXPECTED:
             self.assertIn(name, done.stderr)
 
+
+@unittest.skipUnless(HAS_TECTONIC, "needs tectonic, pdfinfo and pdftotext")
+class TemplateRenderTests(unittest.TestCase):
     def test_every_template_renders_the_fixture_in_source_order_on_the_same_page_count(self):
         with tempfile.TemporaryDirectory() as workdir:
             pages = {}
