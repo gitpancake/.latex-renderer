@@ -5,7 +5,7 @@ Cover letters after a "# Cover letters" heading are dropped, so the PDF is the
 CV alone. The look lives in templates/<name>/preamble.tex.
 
     cv-publish.py <variant.md> <output.pdf> [--template NAME] [--pages N]
-    cv-publish.py --watch [--template NAME] <variant.md> <output.pdf>
+    cv-publish.py --watch [--template NAME] [--pages N] <variant.md> <output.pdf>
 """
 
 from __future__ import annotations
@@ -107,7 +107,9 @@ def watch(variant: Path, output: Path, template: str, pages: int | None) -> None
                 print(f"cv-publish: {error}", flush=True)
             else:
                 seconds = time.monotonic() - started
-                print(f"{time.strftime('%H:%M:%S')}  {page_total} page(s)  {seconds:.1f}s", flush=True)
+                missed_target = pages is not None and page_total != pages
+                warning = f"  (expected {pages})" if missed_target else ""
+                print(f"{time.strftime('%H:%M:%S')}  {page_total} page(s){warning}  {seconds:.1f}s", flush=True)
                 if not opened:
                     open_in_viewer(output)
                     opened = True

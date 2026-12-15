@@ -218,6 +218,24 @@ class CompileTests(unittest.TestCase):
             watcher.wait()
         self.assertIn("1 page(s)", line)
 
+    def test_watch_with_pages_flags_a_page_count_that_misses_the_target(self):
+        stubs = Path(tempfile.mkdtemp())
+        for opener in ("open", "xdg-open"):
+            (stubs / opener).write_text("#!/bin/sh\n")
+            (stubs / opener).chmod(0o755)
+        out = Path(tempfile.mkdtemp()) / "out.pdf"
+        watcher = subprocess.Popen(
+            [sys.executable, str(SCRIPTS / "cv-publish.py"), "--watch", "--pages", "2", str(FIXTURES / "sample-cv.md"), str(out)],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            env={**os.environ, "PATH": f"{stubs}:{os.environ['PATH']}"},
+        )
+        try:
+            line = watcher.stdout.readline()
+        finally:
+            watcher.kill()
+            watcher.wait()
+        self.assertIn("(expected 2)", line)
+
     def line_of(self, text, needle):
         return next(line for line in text.splitlines() if needle in line)
 
