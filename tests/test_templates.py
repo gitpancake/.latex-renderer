@@ -16,6 +16,10 @@ EXPECTED = ["billryan", "jake", "latexcv-classic", "mcdowell", "sb2nov", "simple
 SOURCE_ORDER = ["Jane Example", "Experience", "Staff Engineer", "Education", "Skills", "Talks", "Languages"]
 
 
+def pdf_text(pdf):
+    return subprocess.run(["pdftotext", "-layout", str(pdf), "-"], capture_output=True, text=True).stdout
+
+
 def publish(*args):
     return subprocess.run([sys.executable, str(ROOT / "cv-publish.py"), *args], capture_output=True, text=True)
 
@@ -44,26 +48,25 @@ class TemplateRenderTests(unittest.TestCase):
 
     def test_every_template_renders_the_fixture_in_source_order_on_the_same_page_count(self):
         with tempfile.TemporaryDirectory() as workdir:
-            baseline = publish(str(FIXTURE), str(Path(workdir) / "default.pdf"))
-            self.assertEqual(baseline.returncode, 0, baseline.stderr)
+            pages = {}
             for name in available_templates():
                 with self.subTest(template=name):
                     out = Path(workdir) / f"{name}.pdf"
                     done = publish("--template", name, str(FIXTURE), str(out))
                     self.assertEqual(done.returncode, 0, done.stderr)
-                    self.assertEqual(done.stdout.split("—")[1], baseline.stdout.split("—")[1])
-                    text = subprocess.run(["pdftotext", "-layout", str(out), "-"], capture_output=True, text=True).stdout
-                    self.assertNotIn("Hiring Team", text)
-                    lowered = text.lower()
-                    positions = [lowered.index(word.lower()) for word in SOURCE_ORDER]
+                    pages[name] = done.stdout.split("—")[1]
+                    text = pdf_text(out).lower()
+                    self.assertNotIn("hiring team", text)
+                    positions = [text.index(word.lower()) for word in SOURCE_ORDER]
                     self.assertEqual(positions, sorted(positions))
+            self.assertEqual(len(set(pages.values())), 1, pages)
 
     def test_default_template_is_sb2nov(self):
         with tempfile.TemporaryDirectory() as workdir:
-            publish(str(FIXTURE), str(Path(workdir) / "a.pdf"))
-            publish("--template", "sb2nov", str(FIXTURE), str(Path(workdir) / "b.pdf"))
-            text = lambda n: subprocess.run(["pdftotext", "-layout", str(Path(workdir) / n), "-"], capture_output=True, text=True).stdout
-            self.assertEqual(text("a.pdf"), text("b.pdf"))
+            default, explicit = Path(workdir) / "a.pdf", Path(workdir) / "b.pdf"
+            publish(str(FIXTURE), str(default))
+            publish("--template", "sb2nov", str(FIXTURE), str(explicit))
+            self.assertEqual(pdf_text(default), pdf_text(explicit))
 
 
 if __name__ == "__main__":

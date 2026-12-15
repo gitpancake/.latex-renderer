@@ -86,37 +86,37 @@ Pick a design with `--template <name>`. The default is `sb2nov`. Every one is si
 
 ![billryan template](docs/screenshots/billryan.png)
 
-[Source](the look of https://github.com/billryan/resume) · MIT
+[Source](https://github.com/billryan/resume) · MIT
 
 ### `jake`
 
 ![jake template](docs/screenshots/jake.png)
 
-[Source](the look of https://github.com/jakegut/resume) · MIT
+[Source](https://github.com/jakegut/resume) · MIT
 
 ### `latexcv-classic`
 
 ![latexcv-classic template](docs/screenshots/latexcv-classic.png)
 
-[Source](the look of https://github.com/jankapunkt/latexcv) · MIT
+[Source](https://github.com/jankapunkt/latexcv) · MIT
 
 ### `mcdowell`
 
 ![mcdowell template](docs/screenshots/mcdowell.png)
 
-[Source](the look of https://github.com/dnl-blkv/mcdowell-cv) · MIT
+[Source](https://github.com/dnl-blkv/mcdowell-cv) · MIT
 
 ### `sb2nov`
 
 ![sb2nov template](docs/screenshots/sb2nov.png)
 
-[Source](the look of https://github.com/sb2nov/resume) · MIT
+[Source](https://github.com/sb2nov/resume) · MIT
 
 ### `simple`
 
 ![simple template](docs/screenshots/simple.png)
 
-[Source](the look of https://github.com/zachscrivena/simple-resume-cv) · Unlicense
+[Source](https://github.com/zachscrivena/simple-resume-cv) · Unlicense
 
 <!-- gallery:end -->
 

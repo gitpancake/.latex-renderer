@@ -25,9 +25,8 @@ START, END = "<!-- gallery:start -->", "<!-- gallery:end -->"
 
 def notice_fields(name: str) -> tuple[str, str]:
     lines = (template_preamble(name).parent / "NOTICE").read_text().splitlines()
-    source = lines[0].split(" of ", 1)[1].split(" (")[0].strip()
-    licence = next(line.split(":", 1)[1].strip() for line in lines if line.startswith("Licence:"))
-    return source, licence
+    field = lambda key: next(line.split(":", 1)[1].strip() for line in lines if line.startswith(f"{key}:"))
+    return field("Source"), field("Licence")
 
 
 def screenshot(name: str, workdir: Path) -> None:

@@ -1,4 +1,5 @@
-templates/latexcv-classic/preamble.tex is a port of the look of https://github.com/jankapunkt/latexcv (classic/main.tex)
+Source: https://github.com/jankapunkt/latexcv
+Ported from: classic/main.tex
 Source commit: c4284b2
 Licence: MIT
 No source files are copied; the layout, fonts and spacing are re-expressed as macros for this engine.

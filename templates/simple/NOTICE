@@ -1,4 +1,4 @@
-templates/simple/preamble.tex is a port of the look of https://github.com/zachscrivena/simple-resume-cv
+Source: https://github.com/zachscrivena/simple-resume-cv
 Source commit: 23fbc6a
 Licence: Unlicense
 No source files are copied; the layout, fonts and spacing are re-expressed as macros for this engine.

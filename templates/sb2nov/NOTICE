@@ -1,4 +1,4 @@
-templates/sb2nov/preamble.tex is a port of the look of https://github.com/sb2nov/resume
+Source: https://github.com/sb2nov/resume
 Source commit: 7b70fe1
 Licence: MIT
 No source files are copied; the layout, fonts and spacing are re-expressed as macros for this engine.

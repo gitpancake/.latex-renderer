@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from cv_latex import DEFAULT_TEMPLATE, available_templates, render_tex
+from cv_latex import DEFAULT_TEMPLATE, render_tex, template_preamble
 from cv_markdown import without_cover_letters
 from cv_watch import has_changed
 
@@ -110,8 +110,10 @@ def main() -> None:
     if not args.variant.exists():
         sys.exit(f"cv-publish: no such file: {args.variant}")
 
-    if args.template not in available_templates():
-        sys.exit(f"cv-publish: unknown template {args.template!r}. Available: {', '.join(available_templates())}")
+    try:
+        template_preamble(args.template)
+    except ValueError as error:
+        sys.exit(f"cv-publish: {error}")
 
     if args.watch and args.pages is not None:
         parser.error("--pages cannot be used with --watch")

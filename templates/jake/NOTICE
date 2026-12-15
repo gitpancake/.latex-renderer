@@ -1,4 +1,4 @@
-templates/jake/preamble.tex is a port of the look of https://github.com/jakegut/resume
+Source: https://github.com/jakegut/resume
 Source commit: 3e64a93
 Licence: MIT
 No source files are copied; the layout, fonts and spacing are re-expressed as macros for this engine.

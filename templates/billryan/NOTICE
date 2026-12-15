@@ -1,4 +1,4 @@
-templates/billryan/preamble.tex is a port of the look of https://github.com/billryan/resume
+Source: https://github.com/billryan/resume
 Source commit: eadc395
 Licence: MIT
 No source files are copied; the layout, fonts and spacing are re-expressed as macros for this engine.
