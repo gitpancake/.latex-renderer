@@ -5,5 +5,6 @@ Markdown CV → LaTeX → PDF through Tectonic. Public, MIT. Called by path: `~/
 - Files: `cv-publish.py` (CLI), `cv_markdown.py` (parse), `cv_latex.py` (emit TeX), `cv_watch.py` (change detection), `templates/<name>/preamble.tex` (one look each, chosen with `--template`; every folder needs a `NOTICE`; `make-screenshots.py` rebuilds the README gallery).
 - Needs `tectonic` and `pdfinfo` (poppler) on PATH.
 - Never commit a real CV, PDF or screenshot of one. Fixtures are `tests/fixtures/*.md` and use `Jane Example`. `tests/test_tracked_files.py` enforces it.
-- The README screenshot is `docs/screenshots/sb2nov.png`, rendered from `tests/fixtures/gallery-cv.md`.
+- The README opens with `docs/banner.svg`. Its gallery sits between the `gallery:start`/`gallery:end` markers and is written by `make-screenshots.py` from `tests/fixtures/gallery-cv.md`: never edit it by hand.
+- CI is `.github/workflows/tests.yml` (macOS runner, `brew install tectonic poppler`). The README version badge reads the newest git tag.
 - Run tests: `python3 -m unittest discover tests`.
