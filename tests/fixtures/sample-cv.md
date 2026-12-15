@@ -23,7 +23,7 @@ Platform and payments
 
 ## Talks
 
-- Spoke at Conf on queues
+- Spoke at Conf on 27" queues
 
 ## Languages
 
