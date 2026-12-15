@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">.latex-renderer</title>
+  <desc id="desc">A markdown file on the left becomes a typeset one-page CV on the right.</desc>
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14202e"/>
+      <stop offset="1" stop-color="#0b1320"/>
+    </linearGradient>
+    <filter id="lift" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="360" rx="20" fill="url(#backdrop)"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+    <text x="72" y="150" font-size="54" font-weight="700" fill="#f4efe6"><tspan fill="#e0a458">.</tspan>latex-renderer</text>
+    <text x="74" y="200" font-size="22" fill="#9fb0c3">Markdown CV in, typeset PDF out.</text>
+    <text x="74" y="252" font-size="17" fill="#6f8299">$ cv-publish.py cv.md cv.pdf</text>
+  </g>
+
+  <g filter="url(#lift)">
+    <rect x="690" y="62" width="230" height="236" rx="10" fill="#1c2b3d" stroke="#2f435a"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13">
+      <text x="708" y="92" fill="#6f8299">cv.md</text>
+      <text x="708" y="126" fill="#e0a458"># Jane Example</text>
+      <text x="708" y="150" fill="#9fb0c3">jane@example.com</text>
+      <text x="708" y="184" fill="#e0a458">## Experience</text>
+      <text x="708" y="208" fill="#f4efe6">**Staff Engineer**</text>
+      <text x="708" y="232" fill="#9fb0c3">- Cut costs 30%</text>
+      <text x="708" y="256" fill="#9fb0c3">- Led a team of 8</text>
+    </g>
+  </g>
+
+  <g stroke="#e0a458" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M948 180 H1004"/>
+    <path d="M990 164 L1006 180 L990 196"/>
+  </g>
+
+  <g filter="url(#lift)">
+    <rect x="1034" y="44" width="186" height="272" rx="4" fill="#fbf9f4"/>
+    <text x="1127" y="84" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="700" fill="#1a1a1a">Jane Example</text>
+    <rect x="1087" y="94" width="80" height="3" rx="1.5" fill="#b9b3a7"/>
+    <g fill="#1a1a1a">
+      <rect x="1052" y="118" width="64" height="5" rx="2"/>
+      <rect x="1052" y="128" width="150" height="1"/>
+      <rect x="1052" y="196" width="52" height="5" rx="2"/>
+      <rect x="1052" y="206" width="150" height="1"/>
+      <rect x="1052" y="258" width="40" height="5" rx="2"/>
+      <rect x="1052" y="268" width="150" height="1"/>
+    </g>
+    <g fill="#55524c">
+      <rect x="1052" y="138" width="70" height="4" rx="2"/>
+      <rect x="1168" y="138" width="34" height="4" rx="2"/>
+      <rect x="1052" y="216" width="84" height="4" rx="2"/>
+      <rect x="1172" y="216" width="30" height="4" rx="2"/>
+    </g>
+    <g fill="#b9b3a7">
+      <rect x="1062" y="150" width="132" height="3" rx="1.5"/>
+      <rect x="1062" y="160" width="118" height="3" rx="1.5"/>
+      <rect x="1062" y="170" width="126" height="3" rx="1.5"/>
+      <rect x="1062" y="180" width="96" height="3" rx="1.5"/>
+      <rect x="1062" y="228" width="128" height="3" rx="1.5"/>
+      <rect x="1062" y="238" width="110" height="3" rx="1.5"/>
+      <rect x="1052" y="278" width="140" height="3" rx="1.5"/>
+      <rect x="1052" y="288" width="112" height="3" rx="1.5"/>
+    </g>
+  </g>
+</svg>

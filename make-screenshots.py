@@ -21,6 +21,7 @@ FIXTURE = ROOT / "tests" / "fixtures" / "gallery-cv.md"
 SHOTS = ROOT / "docs" / "screenshots"
 README = ROOT / "README.md"
 START, END = "<!-- gallery:start -->", "<!-- gallery:end -->"
+COLUMNS = 3
 
 
 def notice_fields(name: str) -> tuple[str, str]:
@@ -36,12 +37,16 @@ def screenshot(name: str, workdir: Path) -> None:
     subprocess.run(["pdftoppm", "-png", "-r", "110", "-f", "1", "-l", "1", "-singlefile", str(pdf), str(SHOTS / name)], check=True)
 
 
+def gallery_row(names: list[str]) -> str:
+    shots = [f"[![{name} template](docs/screenshots/{name}.png)](docs/screenshots/{name}.png)" for name in names]
+    credits = ["[Source]({}) · {}".format(*notice_fields(name)) for name in names]
+    cells = [[f"`{name}`" for name in names], [":---:"] * len(names), shots, credits]
+    return "".join(f"| {' | '.join(row)} |\n" for row in cells)
+
+
 def gallery(names: list[str]) -> str:
-    entries = []
-    for name in names:
-        source, licence = notice_fields(name)
-        entries.append(f"### `{name}`\n\n![{name} template](docs/screenshots/{name}.png)\n\n[Source]({source}) · {licence}\n")
-    return "\n".join(entries)
+    rows = [names[first:first + COLUMNS] for first in range(0, len(names), COLUMNS)]
+    return "\n".join(gallery_row(row) for row in rows)
 
 
 def main() -> None:

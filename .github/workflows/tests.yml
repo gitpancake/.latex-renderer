@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unittest:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Tectonic and poppler
+        run: brew install tectonic poppler
+      - name: Cache Tectonic bundle
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Caches/TectonicProject.Tectonic
+          key: tectonic-${{ hashFiles('templates/**/preamble.tex') }}
+          restore-keys: tectonic-
+      - name: Run tests
+        run: python3 -m unittest discover tests -v
