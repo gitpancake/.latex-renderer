@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Callable
 
 from cv_markdown import parse
 
@@ -137,40 +136,6 @@ def template_preamble(name: str) -> Path:
     return TEMPLATES / name / "preamble.tex"
 
 
-Spacing = tuple[float, float]
-
-SPACING_LADDER: tuple[Spacing, ...] = (
-    (1.00, 0.0),
-    (1.04, 0.5),
-    (1.08, 1.0),
-    (1.12, 1.5),
-    (1.16, 2.0),
-    (1.19, 2.5),
-    (1.22, 3.0),
-    (1.25, 3.5),
-)
-
-
-def spacing_lines(spacing: Spacing) -> str:
-    line_spread, paragraph_gap_pt = spacing
-    if spacing == SPACING_LADDER[0]:
-        return ""
-    return f"\\linespread{{{line_spread}}}\\selectfont\n\\addtolength{{\\parskip}}{{{paragraph_gap_pt}pt}}\n"
-
-
-def loosest_spacing_for(pages: int, compile_at: Callable[[Spacing], int]) -> Spacing:
-    if compile_at(SPACING_LADDER[0]) != pages:
-        return SPACING_LADDER[0]
-    fitting, tighter_than = 0, len(SPACING_LADDER)
-    while fitting + 1 < tighter_than:
-        middle = (fitting + tighter_than) // 2
-        if compile_at(SPACING_LADDER[middle]) == pages:
-            fitting = middle
-        else:
-            tighter_than = middle
-    return SPACING_LADDER[fitting]
-
-
-def render_tex(markdown: str, template: str = DEFAULT_TEMPLATE, spacing: Spacing = SPACING_LADDER[0]) -> str:
+def render_tex(markdown: str, template: str = DEFAULT_TEMPLATE) -> str:
     preamble = template_preamble(template).read_text()
-    return preamble + "\n" + spacing_lines(spacing) + document_body(parse(markdown)) + "\\end{document}\n"
+    return preamble + "\n" + document_body(parse(markdown)) + "\\end{document}\n"

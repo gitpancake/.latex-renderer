@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from cv_latex import DEFAULT_TEMPLATE, Spacing, loosest_spacing_for, render_tex, template_preamble
+from cv_latex import DEFAULT_TEMPLATE, render_tex, template_preamble
 from cv_markdown import without_cover_letters
 from cv_watch import has_changed
 
@@ -61,24 +61,9 @@ def page_count(pdf: Path) -> int:
     raise RenderError(f"pdfinfo reported no page count for {pdf}")
 
 
-def render(variant: Path, output: Path, template: str, pages: int | None = None) -> int:
-    markdown = without_cover_letters(variant.read_text())
-    if pages is None:
-        compile_pdf(render_tex(markdown, template), output)
-        return page_count(output)
-
-    with tempfile.TemporaryDirectory() as workdir:
-        trials: dict[Spacing, tuple[Path, int]] = {}
-
-        def compile_at(spacing: Spacing) -> int:
-            trial = Path(workdir) / f"{len(trials)}.pdf"
-            compile_pdf(render_tex(markdown, template, spacing), trial)
-            trials[spacing] = (trial, page_count(trial))
-            return trials[spacing][1]
-
-        trial, fitted_pages = trials[loosest_spacing_for(pages, compile_at)]
-        shutil.copyfile(trial, output)
-    return fitted_pages
+def render(variant: Path, output: Path, template: str) -> int:
+    compile_pdf(render_tex(without_cover_letters(variant.read_text()), template), output)
+    return page_count(output)
 
 
 def open_in_viewer(pdf: Path) -> None:
@@ -102,7 +87,7 @@ def watch(variant: Path, output: Path, template: str, pages: int | None) -> None
             last_seen = modified
             started = time.monotonic()
             try:
-                page_total = render(variant, output, template, pages)
+                page_total = render(variant, output, template)
             except Exception as error:
                 print(f"cv-publish: {error}", flush=True)
             else:
@@ -121,7 +106,7 @@ def main() -> None:
     parser.add_argument("variant", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--template", default=DEFAULT_TEMPLATE, help=f"design to render with (default {DEFAULT_TEMPLATE})")
-    parser.add_argument("--pages", type=int, help="loosen the spacing to fill N pages; exit 1 if the PDF cannot have N pages")
+    parser.add_argument("--pages", type=int, help="exit 1 if the PDF does not have exactly N pages")
     parser.add_argument("--watch", action="store_true", help="re-render each time the markdown is saved")
     args = parser.parse_args()
     if not args.variant.exists():
@@ -139,7 +124,7 @@ def main() -> None:
             sys.exit(0)
 
     try:
-        pages = render(args.variant, args.output, args.template, args.pages)
+        pages = render(args.variant, args.output, args.template)
     except RenderError as error:
         sys.exit(f"cv-publish: {error}")
     print(f"{args.output} — {pages} page(s)")
