@@ -1,3 +1,4 @@
+import importlib.util
 import os
 import re
 import shutil
@@ -6,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -138,11 +140,14 @@ class LetterStrippingTests(unittest.TestCase):
         self.assertIn("Skills", without_cover_letters(text))
 
 
+class RenderTexTests(unittest.TestCase):
+    def test_render_is_preamble_then_body_then_end(self):
+        expected = template_preamble("sb2nov").read_text() + "\n" + body("# Jane\n") + "\\end{document}\n"
+        self.assertEqual(render_tex("# Jane\n"), expected)
+
+
 class PagesFlagLeavesTexAloneTests(unittest.TestCase):
     def compiled_tex(self, *flags):
-        import importlib.util
-        from unittest import mock
-
         spec = importlib.util.spec_from_file_location("cv_publish", SCRIPTS / "cv-publish.py")
         publish = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(publish)
