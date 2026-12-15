@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from cv_latex import curl_double_quotes, document_body, escape, render_tex
+from cv_latex import SPACING_LADDER, curl_double_quotes, document_body, escape, loosest_spacing_for, render_tex, spacing_lines
 from cv_markdown import parse, without_cover_letters
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -135,6 +135,39 @@ class LetterStrippingTests(unittest.TestCase):
         text = (FIXTURES / "sample-cv.md").read_text()
         self.assertNotIn("Hiring Team", without_cover_letters(text))
         self.assertIn("Skills", without_cover_letters(text))
+
+
+class SpacingSearchTests(unittest.TestCase):
+    def search(self, pages, fits_up_to):
+        calls = []
+
+        def compile_at(spacing):
+            calls.append(spacing)
+            return pages if SPACING_LADDER.index(spacing) <= fits_up_to else pages + 1
+
+        return loosest_spacing_for(pages, compile_at), calls
+
+    def test_picks_the_last_level_that_still_gives_the_page_count(self):
+        for fits_up_to in range(len(SPACING_LADDER)):
+            with self.subTest(fits_up_to=fits_up_to):
+                chosen, calls = self.search(2, fits_up_to)
+                self.assertEqual(chosen, SPACING_LADDER[fits_up_to])
+                self.assertLessEqual(len(calls), 4)
+
+    def test_returns_level_zero_when_level_zero_misses_the_page_count(self):
+        chosen, calls = self.search(2, -1)
+        self.assertEqual(chosen, SPACING_LADDER[0])
+        self.assertEqual(len(calls), 1)
+
+    def test_level_zero_adds_no_tex_and_the_top_level_stays_below_1_25(self):
+        self.assertEqual(spacing_lines(SPACING_LADDER[0]), "")
+        self.assertLessEqual(max(spread for spread, _ in SPACING_LADDER), 1.25)
+
+    def test_render_without_spacing_is_unchanged(self):
+        from cv_latex import template_preamble
+        expected = template_preamble("sb2nov").read_text() + "\n" + body("# Jane\n") + "\\end{document}\n"
+        self.assertEqual(render_tex("# Jane\n"), expected)
+        self.assertEqual(render_tex("# Jane\n", spacing=SPACING_LADDER[0]), expected)
 
 
 @unittest.skipUnless(HAS_TECTONIC, "tectonic, pdfinfo and pdftotext required")
