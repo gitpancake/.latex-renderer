@@ -106,10 +106,10 @@ def available_templates() -> list[str]:
 
 
 def template_preamble(name: str) -> Path:
-    preamble = TEMPLATES / name / "preamble.tex"
-    if not preamble.is_file():
-        raise ValueError(f"unknown template {name!r}. Available: {', '.join(available_templates())}")
-    return preamble
+    names = available_templates()
+    if name not in names:
+        raise ValueError(f"unknown template {name!r}. Available: {', '.join(names)}")
+    return TEMPLATES / name / "preamble.tex"
 
 
 def render_tex(markdown: str, template: str = DEFAULT_TEMPLATE) -> str:

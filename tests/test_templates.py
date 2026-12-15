@@ -39,6 +39,11 @@ class TemplateFolderTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_TECTONIC, "needs tectonic, pdfinfo and pdftotext")
 class TemplateRenderTests(unittest.TestCase):
+    def test_a_path_is_not_a_template_name(self):
+        with tempfile.TemporaryDirectory() as workdir:
+            done = publish("--template", "../templates/jake", str(FIXTURE), str(Path(workdir) / "o.pdf"))
+        self.assertEqual(done.returncode, 1)
+
     def test_unknown_template_exits_1_and_lists_the_available_names(self):
         with tempfile.TemporaryDirectory() as workdir:
             done = publish("--template", "nope", str(FIXTURE), str(Path(workdir) / "o.pdf"))
@@ -64,8 +69,9 @@ class TemplateRenderTests(unittest.TestCase):
     def test_default_template_is_sb2nov(self):
         with tempfile.TemporaryDirectory() as workdir:
             default, explicit = Path(workdir) / "a.pdf", Path(workdir) / "b.pdf"
-            publish(str(FIXTURE), str(default))
-            publish("--template", "sb2nov", str(FIXTURE), str(explicit))
+            self.assertEqual(publish(str(FIXTURE), str(default)).returncode, 0)
+            self.assertEqual(publish("--template", "sb2nov", str(FIXTURE), str(explicit)).returncode, 0)
+            self.assertIn("Jane Example", pdf_text(default))
             self.assertEqual(pdf_text(default), pdf_text(explicit))
 
 

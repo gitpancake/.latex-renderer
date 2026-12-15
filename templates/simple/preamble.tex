@@ -22,12 +22,12 @@
 
 \newcommand{\cvrole}[2]{%
   \ifcvunderheading\else\vspace{3pt}\fi\cvblock
-  \fontsize{8.6}{10.3}\selectfont
+  {\fontsize{8.6}{10.3}\selectfont
   \if\relax\detokenize{#2}\relax
     \noindent #1\par
   \else
-    {\noindent #1\hfill #2\par}%
-  \fi
+    \noindent #1\hfill #2\par
+  \fi}%
 }
 \newcommand{\cvdescriptor}[1]{\cvblock{\fontsize{8.6}{10.3}\selectfont\noindent\textit{#1}\par}}
 \newcommand{\cvbullet}[1]{\cvblock%
