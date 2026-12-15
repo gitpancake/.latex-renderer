@@ -28,11 +28,11 @@ def curl_double_quotes(text: str) -> str:
         if char != '"':
             curled.append(char)
             continue
-        before = text[index - 1] if index else ""
+        before = text[index - 1] if index else " "
         if is_open:
             curled.append("\u201d")
             is_open = False
-        elif not before or before in OPENS_QUOTE_AFTER:
+        elif before in OPENS_QUOTE_AFTER:
             curled.append("\u201c")
             is_open = True
         elif before.isdigit():
