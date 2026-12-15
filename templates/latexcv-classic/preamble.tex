@@ -1,0 +1,41 @@
+% Look ported from https://github.com/jankapunkt/latexcv, classic/main.tex (MIT, Jan Kuester), for Tectonic (XeTeX)
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[a4paper,top=1.25cm,bottom=1.2cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage[usenames]{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{sectcol}{RGB}{0,150,255}
+\definecolor{bgcol}{RGB}{110,110,110}
+\definecolor{softcol}{RGB}{225,225,225}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\raggedbottom
+
+\newif\ifcvunderheading
+\newcommand{\cvblock}{\global\cvunderheadingfalse}
+\newcommand{\cvname}[1]{{\centering\color{sectcol}\textbf{\fontsize{24}{28}\selectfont #1}\par}\vspace{2pt}}
+\newcommand{\cvcontact}[1]{{\centering\color{bgcol}\small #1\par}\vspace{4pt}}
+\newcommand{\cvsection}[1]{%
+  \vspace{8pt}{\centering\large\color{sectcol}\textbf{#1}\par}\vspace{1pt}%
+  {\color{softcol}\hrule height 0.6pt}\vspace{3pt}\global\cvunderheadingtrue}
+
+\newcommand{\cvrole}[2]{%
+  \ifcvunderheading\else\vspace{5pt}\fi\cvblock
+  \if\relax\detokenize{#2}\relax
+    \noindent #1\par
+  \else
+    {\noindent #1\hfill {\color{sectcol}#2}\par}%
+  \fi
+}
+\newcommand{\cvdescriptor}[1]{\cvblock\noindent{\color{bgcol}\small\textit{#1}}\par}
+\newcommand{\cvbullet}[1]{\cvblock%
+  {\leftskip=1.2em\noindent\hskip-1.2em\makebox[1.2em][l]{$\cdot$}#1\par}\vspace{2pt}}
+\newcommand{\cvlead}[2]{\cvblock\noindent\textbf{#1}#2\par}
+\newcommand{\cvparagraph}[1]{\cvblock\noindent #1\par\vspace{6pt}}
+\newcommand{\cvpagebreak}{\newpage}
+
+\begin{document}

@@ -1,0 +1,39 @@
+% Look ported from https://github.com/billryan/resume (MIT), for Tectonic (XeTeX)
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,left=0.8in,right=0.8in,top=0.7in,bottom=0.55in,nohead]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{tt}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\raggedbottom
+
+\titleformat{\section}{\Large\scshape\raggedright}{}{0em}{}[\titlerule\global\cvunderheadingtrue]
+\titlespacing*{\section}{0cm}{*1.8}{*1.0}
+
+\newif\ifcvunderheading
+\newcommand{\cvblock}{\global\cvunderheadingfalse}
+\newcommand{\cvname}[1]{\centerline{\Huge\scshape #1}\vspace{1.25ex}}
+\newcommand{\cvcontact}[1]{\centerline{\sffamily\large #1}\vspace{1.5ex}}
+\newcommand{\cvsection}[1]{\section{#1}}
+
+\newcommand{\cvrole}[2]{%
+  \ifcvunderheading\else\vspace{1.2ex}\fi\cvblock
+  \if\relax\detokenize{#2}\relax
+    {\par #1 \par}%
+  \else
+    {\par #1 \hfill #2 \par}%
+  \fi
+}
+\newcommand{\cvdescriptor}[1]{\cvblock{\par\textit{#1}\par}\vspace{0.4ex}}
+\newcommand{\cvbullet}[1]{\cvblock%
+  {\leftskip=1.5pc\noindent\hskip-1.5pc\makebox[1.5pc][l]{\textbullet}#1\par}}
+\newcommand{\cvlead}[2]{\cvblock\noindent\textbf{#1}#2\par}
+\newcommand{\cvparagraph}[1]{\cvblock\noindent #1\par\vspace{1.2ex}}
+\newcommand{\cvpagebreak}{\newpage}
+
+\begin{document}

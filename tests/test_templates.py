@@ -1,0 +1,70 @@
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from cv_latex import available_templates, template_preamble
+
+FIXTURE = ROOT / "tests" / "fixtures" / "sample-cv.md"
+HAS_TECTONIC = shutil.which("tectonic") and shutil.which("pdfinfo") and shutil.which("pdftotext")
+EXPECTED = ["billryan", "jake", "latexcv-classic", "mcdowell", "sb2nov", "simple"]
+SOURCE_ORDER = ["Jane Example", "Experience", "Staff Engineer", "Education", "Skills", "Talks", "Languages"]
+
+
+def publish(*args):
+    return subprocess.run([sys.executable, str(ROOT / "cv-publish.py"), *args], capture_output=True, text=True)
+
+
+class TemplateFolderTests(unittest.TestCase):
+    def test_every_expected_template_is_found(self):
+        self.assertEqual(available_templates(), EXPECTED)
+
+    def test_every_template_has_a_notice_with_source_commit_and_licence(self):
+        for name in available_templates():
+            with self.subTest(template=name):
+                notice = (template_preamble(name).parent / "NOTICE").read_text()
+                self.assertIn("https://github.com/", notice)
+                self.assertRegex(notice, r"(?i)commit")
+                self.assertRegex(notice, r"(?i)permission|unlicense|public domain")
+
+
+@unittest.skipUnless(HAS_TECTONIC, "needs tectonic, pdfinfo and pdftotext")
+class TemplateRenderTests(unittest.TestCase):
+    def test_unknown_template_exits_1_and_lists_the_available_names(self):
+        with tempfile.TemporaryDirectory() as workdir:
+            done = publish("--template", "nope", str(FIXTURE), str(Path(workdir) / "o.pdf"))
+        self.assertEqual(done.returncode, 1)
+        for name in EXPECTED:
+            self.assertIn(name, done.stderr)
+
+    def test_every_template_renders_the_fixture_in_source_order_on_the_same_page_count(self):
+        with tempfile.TemporaryDirectory() as workdir:
+            baseline = publish(str(FIXTURE), str(Path(workdir) / "default.pdf"))
+            self.assertEqual(baseline.returncode, 0, baseline.stderr)
+            for name in available_templates():
+                with self.subTest(template=name):
+                    out = Path(workdir) / f"{name}.pdf"
+                    done = publish("--template", name, str(FIXTURE), str(out))
+                    self.assertEqual(done.returncode, 0, done.stderr)
+                    self.assertEqual(done.stdout.split("—")[1], baseline.stdout.split("—")[1])
+                    text = subprocess.run(["pdftotext", "-layout", str(out), "-"], capture_output=True, text=True).stdout
+                    self.assertNotIn("Hiring Team", text)
+                    lowered = text.lower()
+                    positions = [lowered.index(word.lower()) for word in SOURCE_ORDER]
+                    self.assertEqual(positions, sorted(positions))
+
+    def test_default_template_is_sb2nov(self):
+        with tempfile.TemporaryDirectory() as workdir:
+            publish(str(FIXTURE), str(Path(workdir) / "a.pdf"))
+            publish("--template", "sb2nov", str(FIXTURE), str(Path(workdir) / "b.pdf"))
+            text = lambda n: subprocess.run(["pdftotext", "-layout", str(Path(workdir) / n), "-"], capture_output=True, text=True).stdout
+            self.assertEqual(text("a.pdf"), text("b.pdf"))
+
+
+if __name__ == "__main__":
+    unittest.main()

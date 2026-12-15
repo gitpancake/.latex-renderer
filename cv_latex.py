@@ -97,8 +97,19 @@ def document_body(lines: list[tuple[str, str, int, bool]]) -> str:
     return "\n".join(chunk for chunk in map(emit, lines) if chunk) + "\n"
 
 
-PREAMBLE = Path(__file__).resolve().parent / "template" / "preamble.tex"
+TEMPLATES = Path(__file__).resolve().parent / "templates"
+DEFAULT_TEMPLATE = "sb2nov"
 
 
-def render_tex(markdown: str) -> str:
-    return PREAMBLE.read_text() + "\n" + document_body(parse(markdown)) + "\\end{document}\n"
+def available_templates() -> list[str]:
+    return sorted(folder.name for folder in TEMPLATES.iterdir() if (folder / "preamble.tex").exists())
+
+
+def template_preamble(name: str) -> Path:
+    if name not in available_templates():
+        raise ValueError(f"unknown template {name!r}. Available: {', '.join(available_templates())}")
+    return TEMPLATES / name / "preamble.tex"
+
+
+def render_tex(markdown: str, template: str = DEFAULT_TEMPLATE) -> str:
+    return template_preamble(template).read_text() + "\n" + document_body(parse(markdown)) + "\\end{document}\n"

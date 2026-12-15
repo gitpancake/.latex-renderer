@@ -2,10 +2,10 @@
 """cv-publish — render a CV or cover-letter markdown file to PDF through LaTeX.
 
 Cover letters after a "# Cover letters" heading are dropped, so the PDF is the
-CV alone. The look lives in template/preamble.tex.
+CV alone. The look lives in templates/<name>/preamble.tex.
 
-    cv-publish.py <variant.md> <output.pdf> [--pages N]
-    cv-publish.py --watch <variant.md> <output.pdf>
+    cv-publish.py <variant.md> <output.pdf> [--template NAME] [--pages N]
+    cv-publish.py --watch [--template NAME] <variant.md> <output.pdf>
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from cv_latex import render_tex
+from cv_latex import DEFAULT_TEMPLATE, available_templates, render_tex
 from cv_markdown import without_cover_letters
 from cv_watch import has_changed
 
@@ -61,8 +61,8 @@ def page_count(pdf: Path) -> int:
     raise RenderError(f"pdfinfo reported no page count for {pdf}")
 
 
-def render(variant: Path, output: Path) -> int:
-    compile_pdf(render_tex(without_cover_letters(variant.read_text())), output)
+def render(variant: Path, output: Path, template: str) -> int:
+    compile_pdf(render_tex(without_cover_letters(variant.read_text()), template), output)
     return page_count(output)
 
 
@@ -74,7 +74,7 @@ def open_in_viewer(pdf: Path) -> None:
         print(f"cv-publish: {opener} not found, open {pdf} yourself", flush=True)
 
 
-def watch(variant: Path, output: Path) -> None:
+def watch(variant: Path, output: Path, template: str) -> None:
     last_seen = None
     opened = False
     while True:
@@ -87,7 +87,7 @@ def watch(variant: Path, output: Path) -> None:
             last_seen = modified
             started = time.monotonic()
             try:
-                pages = render(variant, output)
+                pages = render(variant, output, template)
             except Exception as error:
                 print(f"cv-publish: {error}", flush=True)
             else:
@@ -103,22 +103,26 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="cv-publish", description=__doc__)
     parser.add_argument("variant", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--template", default=DEFAULT_TEMPLATE, help=f"design to render with (default {DEFAULT_TEMPLATE})")
     parser.add_argument("--pages", type=int, help="exit 1 if the PDF has a different page count")
     parser.add_argument("--watch", action="store_true", help="re-render each time the markdown is saved")
     args = parser.parse_args()
     if not args.variant.exists():
         sys.exit(f"cv-publish: no such file: {args.variant}")
 
+    if args.template not in available_templates():
+        sys.exit(f"cv-publish: unknown template {args.template!r}. Available: {', '.join(available_templates())}")
+
     if args.watch and args.pages is not None:
         parser.error("--pages cannot be used with --watch")
     if args.watch:
         try:
-            watch(args.variant, args.output)
+            watch(args.variant, args.output, args.template)
         except KeyboardInterrupt:
             sys.exit(0)
 
     try:
-        pages = render(args.variant, args.output)
+        pages = render(args.variant, args.output, args.template)
     except RenderError as error:
         sys.exit(f"cv-publish: {error}")
     print(f"{args.output} — {pages} page(s)")

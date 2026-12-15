@@ -1,0 +1,41 @@
+% Look ported from https://github.com/jakegut/resume (MIT, Jake Gutierrez), for Tectonic (XeTeX)
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage[letterpaper,top=0.5in,bottom=0.5in,left=0.5in,right=0.5in]{geometry}
+\usepackage{fontspec}
+\usepackage{titlesec}
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[english]{babel}
+
+\pagestyle{empty}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\parindent}{0pt}
+
+\titleformat{\section}{\vspace{-4pt}\scshape\raggedright\large}{}{0em}{}[\color{black}\titlerule\global\cvunderheadingtrue]
+\titlespacing*{\section}{0pt}{10pt}{3pt}
+
+\newif\ifcvunderheading
+\newcommand{\cvblock}{\global\cvunderheadingfalse}
+\newcommand{\cvname}[1]{{\centering\textbf{\fontsize{26}{30}\selectfont\scshape #1}\par}\vspace{1pt}}
+\newcommand{\cvcontact}[1]{{\centering\small #1\par}\vspace{2pt}}
+\newcommand{\cvsection}[1]{\section{#1}}
+
+\newcommand{\cvrole}[2]{%
+  \ifcvunderheading\else\vspace{4pt}\fi\cvblock
+  \if\relax\detokenize{#2}\relax
+    \noindent\hspace{0.15in}#1\par
+  \else
+    {\noindent\hspace{0.15in}\begin{minipage}{\dimexpr\linewidth-0.15in}#1\hfill #2\end{minipage}\par}%
+  \fi
+}
+\newcommand{\cvdescriptor}[1]{\cvblock\noindent\hspace{0.15in}\textit{\small #1}\par}
+\newcommand{\cvbullet}[1]{\cvblock%
+  {\leftskip=0.3in\noindent\hskip-0.15in\makebox[0.15in][l]{\small\textbullet}\small #1\par}\vspace{1pt}}
+\newcommand{\cvlead}[2]{\cvblock\noindent\hspace{0.15in}\textbf{#1}#2\par}
+\newcommand{\cvparagraph}[1]{\cvblock\noindent\hspace{0.15in}#1\par\vspace{8pt}}
+\newcommand{\cvpagebreak}{\newpage}
+
+\begin{document}
