@@ -55,6 +55,9 @@ class QuoteTests(unittest.TestCase):
     def test_a_quote_opens_after_a_bracket_or_dash(self):
         self.assertEqual(curl_double_quotes('("a")\u2014"b"'), "(\u201ca\u201d)\u2014\u201cb\u201d")
 
+    def test_a_quote_opens_after_an_opening_quote_or_brace(self):
+        self.assertEqual(curl_double_quotes("'\"a\"' {\"b\"} \u2018\"c\""), "'\u201ca\u201d' {\u201cb\u201d} \u2018\u201cc\u201d")
+
     def test_a_straight_mark_is_escaped_to_print_straight(self):
         self.assertEqual(escape('27"'), r"27\textquotedbl{}")
 

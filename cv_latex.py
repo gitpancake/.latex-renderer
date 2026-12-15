@@ -18,7 +18,7 @@ REPLACEMENTS = {
     "^": r"\textasciicircum{}",
     '"': r"\textquotedbl{}",
 }
-OPENS_QUOTE_AFTER = " \t([\u2014\u2013"
+OPENS_QUOTE_AFTER = " \t\u00a0([{/\u2018\u201c\u2014\u2013'"
 
 
 def curl_double_quotes(text: str) -> str:
