@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 from cv_latex import available_templates, template_preamble
 
 FIXTURE = ROOT / "tests" / "fixtures" / "sample-cv.md"
+GALLERY_FIXTURE = ROOT / "tests" / "fixtures" / "gallery-cv.md"
 HAS_TECTONIC = shutil.which("tectonic") and shutil.which("pdfinfo") and shutil.which("pdftotext")
 EXPECTED = ["billryan", "jake", "latexcv-classic", "mcdowell", "sb2nov", "simple"]
 SOURCE_ORDER = ["Jane Example", "Experience", "Staff Engineer", "Education", "Skills", "Talks", "Languages"]
@@ -65,6 +66,14 @@ class TemplateRenderTests(unittest.TestCase):
                     positions = [text.index(word.lower()) for word in SOURCE_ORDER]
                     self.assertEqual(positions, sorted(positions))
             self.assertEqual(len(set(pages.values())), 1, pages)
+
+    def test_gallery_fixture_fits_one_page_under_every_template(self):
+        with tempfile.TemporaryDirectory() as workdir:
+            for name in available_templates():
+                with self.subTest(template=name):
+                    done = publish("--template", name, str(GALLERY_FIXTURE), str(Path(workdir) / f"{name}.pdf"))
+                    self.assertEqual(done.returncode, 0, done.stderr)
+                    self.assertIn("— 1 page(s)", done.stdout)
 
     def test_default_template_is_sb2nov(self):
         with tempfile.TemporaryDirectory() as workdir:

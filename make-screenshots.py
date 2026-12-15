@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render tests/fixtures/sample-cv.md under every template into docs/screenshots/<name>.png
+"""Render tests/fixtures/gallery-cv.md under every template into docs/screenshots/<name>.png
 and rewrite the README gallery between its markers.
 
     make-screenshots.py
@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from cv_latex import available_templates, template_preamble
 
-FIXTURE = ROOT / "tests" / "fixtures" / "sample-cv.md"
+FIXTURE = ROOT / "tests" / "fixtures" / "gallery-cv.md"
 SHOTS = ROOT / "docs" / "screenshots"
 README = ROOT / "README.md"
 START, END = "<!-- gallery:start -->", "<!-- gallery:end -->"
