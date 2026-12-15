@@ -4,7 +4,7 @@ Markdown CV in, typeset PDF out. `cv-publish.py` turns a small markdown subset i
 
 ![Rendered sample CV](docs/sample-cv.png)
 
-The image is `tests/fixtures/sample-cv.md`, a made-up CV.
+The image is `tests/fixtures/gallery-cv.md`, a made-up CV.
 
 ## Install
 
@@ -120,7 +120,7 @@ Pick a design with `--template <name>`. The default is `sb2nov`. Every one is si
 
 <!-- gallery:end -->
 
-The gallery is generated: `./make-screenshots.py` re-renders `tests/fixtures/sample-cv.md` under every folder in `templates/`. A new design is a new folder with a `preamble.tex` and a `NOTICE`.
+The gallery is generated: `./make-screenshots.py` re-renders `tests/fixtures/gallery-cv.md` under every folder in `templates/`. A new design is a new folder with a `preamble.tex` and a `NOTICE`.
 
 ## Change the design
 
