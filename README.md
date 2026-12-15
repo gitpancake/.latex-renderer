@@ -17,7 +17,7 @@ Write your CV in markdown. Get a typeset PDF.
 - **Six designs.** All single column, so applicant tracking systems read them safely.
 - **Nothing to `pip install`.** Three small Python files and the standard library.
 - **Live preview.** `--watch` re-renders each time you save.
-- **A page limit you can enforce.** `--pages 1` fails if the CV runs over.
+- **A page limit you can enforce.** `--pages 1` fails if the CV runs over, and loosens the spacing when it has room to spare.
 
 **Contents:** [Quick start](#quick-start) · [Usage](#usage) · [Writing your CV](#writing-your-cv) · [Templates](#templates) · [How it works](#how-it-works) · [Extending it](#extending-it) · [Forking it](#forking-it) · [Tests](#tests)
 
@@ -60,10 +60,10 @@ cv-publish.py --watch [--template NAME] <cv.md> <out.pdf>
 | Option | What it does |
 | --- | --- |
 | `--template NAME` | Picks a design. The default is `sb2nov`. See [Templates](#templates). |
-| `--pages N` | Exits 1 if the PDF does not have exactly `N` pages. Use `--pages 1` to hold a CV to one page. |
+| `--pages N` | Exits 1 if the PDF does not have exactly `N` pages. When it does, `--pages` also fits the spacing: it picks the loosest line and paragraph spacing that still gives `N` pages, so the page fills further down. Type size, margins and line breaks never change. |
 | `--watch` | Re-renders each time you save the markdown, and opens the PDF the first time. Stop it with Ctrl-C. |
 
-`--pages` and `--watch` cannot be combined.
+`--pages` works with `--watch`: each save is re-rendered with the fitted spacing, and a page mismatch is reported without stopping the watcher.
 
 ```sh
 ~/.latex-renderer/cv-publish.py cv.md cv.pdf --pages 1

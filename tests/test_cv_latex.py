@@ -1,3 +1,4 @@
+import os
 import re
 import shutil
 import subprocess
@@ -8,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from cv_latex import curl_double_quotes, document_body, escape, render_tex
+from cv_latex import SPACING_LADDER, curl_double_quotes, document_body, escape, loosest_spacing_for, render_tex, spacing_lines, template_preamble
 from cv_markdown import parse, without_cover_letters
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -137,6 +138,38 @@ class LetterStrippingTests(unittest.TestCase):
         self.assertIn("Skills", without_cover_letters(text))
 
 
+class SpacingSearchTests(unittest.TestCase):
+    def search(self, pages, fits_up_to):
+        calls = []
+
+        def compile_at(spacing):
+            calls.append(spacing)
+            return pages if SPACING_LADDER.index(spacing) <= fits_up_to else pages + 1
+
+        return loosest_spacing_for(pages, compile_at), calls
+
+    def test_picks_the_last_level_that_still_gives_the_page_count(self):
+        for fits_up_to in range(len(SPACING_LADDER)):
+            with self.subTest(fits_up_to=fits_up_to):
+                chosen, calls = self.search(2, fits_up_to)
+                self.assertEqual(chosen, SPACING_LADDER[fits_up_to])
+                self.assertLessEqual(len(calls), 4)
+
+    def test_returns_level_zero_when_level_zero_misses_the_page_count(self):
+        chosen, calls = self.search(2, -1)
+        self.assertEqual(chosen, SPACING_LADDER[0])
+        self.assertEqual(len(calls), 1)
+
+    def test_level_zero_adds_no_tex_and_the_top_level_stays_below_1_25(self):
+        self.assertEqual(spacing_lines(SPACING_LADDER[0]), "")
+        self.assertLessEqual(max(spread for spread, _ in SPACING_LADDER), 1.25)
+
+    def test_render_without_spacing_is_unchanged(self):
+        expected = template_preamble("sb2nov").read_text() + "\n" + body("# Jane\n") + "\\end{document}\n"
+        self.assertEqual(render_tex("# Jane\n"), expected)
+        self.assertEqual(render_tex("# Jane\n", spacing=SPACING_LADDER[0]), expected)
+
+
 @unittest.skipUnless(HAS_TECTONIC, "tectonic, pdfinfo and pdftotext required")
 class CompileTests(unittest.TestCase):
     def publish(self, fixture, *extra):
@@ -160,6 +193,36 @@ class CompileTests(unittest.TestCase):
             self.assertIn(literal, text)
         positions = [text.index(word) for word in ("Jane Example", "Experience", "Staff Engineer", "Education", "Skills")]
         self.assertEqual(positions, sorted(positions))
+
+    def test_pages_that_level_zero_misses_exits_1_and_still_writes_the_pdf(self):
+        done, out = self.publish("sample-cv.md", "--pages", "2")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("— 1 page(s)", done.stdout)
+        self.assertTrue(out.exists())
+
+    def first_watch_line(self, pages):
+        with tempfile.TemporaryDirectory() as workdir:
+            stubs = Path(workdir) / "bin"
+            stubs.mkdir()
+            for opener in ("open", "xdg-open"):
+                (stubs / opener).write_text("#!/bin/sh\n")
+                (stubs / opener).chmod(0o755)
+            watcher = subprocess.Popen(
+                [sys.executable, str(SCRIPTS / "cv-publish.py"), "--watch", "--pages", pages, str(FIXTURES / "sample-cv.md"), str(Path(workdir) / "out.pdf")],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                env={**os.environ, "PATH": f"{stubs}:{os.environ['PATH']}"},
+            )
+            try:
+                return watcher.stdout.readline()
+            finally:
+                watcher.kill()
+                watcher.wait()
+
+    def test_watch_with_pages_renders_instead_of_rejecting_the_flags(self):
+        self.assertIn("1 page(s)", self.first_watch_line("1"))
+
+    def test_watch_with_pages_flags_a_page_count_that_misses_the_target(self):
+        self.assertIn("(expected 2)", self.first_watch_line("2"))
 
     def line_of(self, text, needle):
         return next(line for line in text.splitlines() if needle in line)
