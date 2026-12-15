@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from cv_latex import SPACING_LADDER, curl_double_quotes, document_body, escape, loosest_spacing_for, render_tex, spacing_lines
+from cv_latex import SPACING_LADDER, curl_double_quotes, document_body, escape, loosest_spacing_for, render_tex, spacing_lines, template_preamble
 from cv_markdown import parse, without_cover_letters
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -165,7 +165,6 @@ class SpacingSearchTests(unittest.TestCase):
         self.assertLessEqual(max(spread for spread, _ in SPACING_LADDER), 1.25)
 
     def test_render_without_spacing_is_unchanged(self):
-        from cv_latex import template_preamble
         expected = template_preamble("sb2nov").read_text() + "\n" + body("# Jane\n") + "\\end{document}\n"
         self.assertEqual(render_tex("# Jane\n"), expected)
         self.assertEqual(render_tex("# Jane\n", spacing=SPACING_LADDER[0]), expected)

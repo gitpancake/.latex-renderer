@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from cv_latex import DEFAULT_TEMPLATE, loosest_spacing_for, render_tex, template_preamble
+from cv_latex import DEFAULT_TEMPLATE, Spacing, loosest_spacing_for, render_tex, template_preamble
 from cv_markdown import without_cover_letters
 from cv_watch import has_changed
 
@@ -68,17 +68,17 @@ def render(variant: Path, output: Path, template: str, pages: int | None = None)
         return page_count(output)
 
     with tempfile.TemporaryDirectory() as workdir:
-        compiled: dict = {}
+        trials: dict[Spacing, tuple[Path, int]] = {}
 
-        def compile_at(spacing) -> int:
-            trial = Path(workdir) / f"{len(compiled)}.pdf"
+        def compile_at(spacing: Spacing) -> int:
+            trial = Path(workdir) / f"{len(trials)}.pdf"
             compile_pdf(render_tex(markdown, template, spacing), trial)
-            compiled[spacing] = trial
-            return page_count(trial)
+            trials[spacing] = (trial, page_count(trial))
+            return trials[spacing][1]
 
-        chosen = loosest_spacing_for(pages, compile_at)
-        shutil.copyfile(compiled[chosen], output)
-    return page_count(output)
+        trial, fitted_pages = trials[loosest_spacing_for(pages, compile_at)]
+        shutil.copyfile(trial, output)
+    return fitted_pages
 
 
 def open_in_viewer(pdf: Path) -> None:
