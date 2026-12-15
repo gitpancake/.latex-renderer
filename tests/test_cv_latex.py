@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from cv_latex import document_body, escape, render_tex
+from cv_latex import curl_double_quotes, document_body, escape, render_tex
 from cv_markdown import parse, without_cover_letters
 
 SCRIPTS = Path(__file__).resolve().parents[1]
@@ -34,6 +34,48 @@ class EscapeTests(unittest.TestCase):
 
     def test_replacements_are_not_re_escaped(self):
         self.assertEqual(escape("\\{"), r"\textbackslash{}\{")
+
+
+class QuoteTests(unittest.TestCase):
+    def test_a_quoted_phrase_gets_an_opening_and_a_closing_mark(self):
+        self.assertEqual(curl_double_quotes('say "hello" now'), "say \u201chello\u201d now")
+
+    def test_a_quote_ending_in_a_digit_still_closes(self):
+        self.assertTrue(curl_double_quotes('"30,000+ tasks and 12"').endswith("\u201d"))
+
+    def test_a_quote_after_a_digit_with_none_open_is_an_inch_mark(self):
+        self.assertEqual(curl_double_quotes('a 27" screen'), 'a 27" screen')
+
+    def test_curly_quotes_come_back_unchanged(self):
+        self.assertEqual(curl_double_quotes("\u201chi\u201d"), "\u201chi\u201d")
+
+    def test_apostrophes_are_unchanged(self):
+        self.assertEqual(curl_double_quotes("the agent's job"), "the agent's job")
+
+    def test_a_quote_opens_after_a_bracket_or_dash(self):
+        self.assertEqual(curl_double_quotes('("a")\u2014"b"'), "(\u201ca\u201d)\u2014\u201cb\u201d")
+
+    def test_a_straight_mark_is_escaped_to_print_straight(self):
+        self.assertEqual(escape('27"'), r"27\textquotedbl{}")
+
+    def test_quotes_convert_in_every_line_kind(self):
+        for markdown in (
+            '# Jane\n\nHe said "hi" there.',
+            '# Jane\n\n## Work\n\n- did "x" well',
+            '# Jane\n\n## Work\n\n**Eng** — A "Lead" · 2020',
+            '# Jane\n\n## Work\n\n**Eng** — A · 2020\nBuilt "x" things',
+            '# Jane\n\n## Work\n\n**Lead:** said "x" here',
+        ):
+            with self.subTest(markdown=markdown):
+                tex = body(markdown)
+                self.assertNotIn('"', tex)
+                self.assertIn("\u201c", tex)
+                self.assertIn("\u201d", tex)
+
+    def test_a_quote_spanning_the_end_of_a_bold_lead_keeps_the_bold_span(self):
+        tex = body('# Jane\n\n## Work\n\n- **Said "a** b" end')
+        self.assertIn("\\textbf{Said \u201ca}", tex)
+        self.assertIn(" b\u201d end", tex)
 
 
 class LineKindTests(unittest.TestCase):
@@ -150,7 +192,14 @@ class CompileTests(unittest.TestCase):
     def test_letter_renders(self):
         done, out = self.publish("sample-letter.md")
         self.assertEqual(done.returncode, 0, done.stderr)
-        self.assertIn("Second paragraph", self.text_of(out))
+        text = self.text_of(out)
+        self.assertIn("Second paragraph", text)
+        self.assertIn("\u201ca quoted phrase\u201d", text)
+
+    def test_an_inch_mark_prints_straight(self):
+        done, out = self.publish("sample-cv.md")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn('27"', self.text_of(out))
 
 
 if __name__ == "__main__":

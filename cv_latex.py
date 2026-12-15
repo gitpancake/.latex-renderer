@@ -16,7 +16,30 @@ REPLACEMENTS = {
     "}": r"\}",
     "~": r"\textasciitilde{}",
     "^": r"\textasciicircum{}",
+    '"': r"\textquotedbl{}",
 }
+OPENS_QUOTE_AFTER = " \t([\u2014\u2013"
+
+
+def curl_double_quotes(text: str) -> str:
+    curled: list[str] = []
+    is_open = False
+    for index, char in enumerate(text):
+        if char != '"':
+            curled.append(char)
+            continue
+        before = text[index - 1] if index else ""
+        if is_open:
+            curled.append("\u201d")
+            is_open = False
+        elif not before or before in OPENS_QUOTE_AFTER:
+            curled.append("\u201c")
+            is_open = True
+        elif before.isdigit():
+            curled.append(char)
+        else:
+            curled.append("\u201d")
+    return "".join(curled)
 
 
 def escape(text: str) -> str:
@@ -71,6 +94,7 @@ def bold_lead(text: str, bold: int) -> str:
 
 def emit(line: tuple[str, str, int, bool]) -> str | None:
     text, kind, bold, _ = line
+    text = curl_double_quotes(text)
     if kind == "title":
         return rf"\cvname{{{escape(text)}}}"
     if kind == "contact":
