@@ -152,14 +152,15 @@ class PagesFlagLeavesTexAloneTests(unittest.TestCase):
         publish = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(publish)
         compiled = []
-        argv = ["cv-publish.py", str(FIXTURES / "sample-cv.md"), str(Path(tempfile.mkdtemp()) / "out.pdf"), *flags]
-        with mock.patch.object(publish, "compile_pdf", lambda tex, output: compiled.append(tex)), \
-                mock.patch.object(publish, "page_count", lambda pdf: 1), \
-                mock.patch.object(sys, "argv", argv):
-            try:
-                publish.main()
-            except SystemExit:
-                pass
+        with tempfile.TemporaryDirectory() as workdir:
+            argv = ["cv-publish.py", str(FIXTURES / "sample-cv.md"), str(Path(workdir) / "out.pdf"), *flags]
+            with mock.patch.object(publish, "compile_pdf", lambda tex, output: compiled.append(tex)), \
+                    mock.patch.object(publish, "page_count", lambda pdf: 1), \
+                    mock.patch.object(sys, "argv", argv):
+                try:
+                    publish.main()
+                except SystemExit:
+                    pass
         return compiled
 
     def test_tex_compiled_with_pages_is_the_tex_compiled_without(self):
