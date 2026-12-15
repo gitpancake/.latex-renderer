@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+
+# Real CVs and letters never belong here. Test fixtures are tests/fixtures/sample-*.md and stay tracked.
+/applications/
+cv.md
+cv-master.md
+cover-letter.md
+*.pdf
+!docs/*.png
