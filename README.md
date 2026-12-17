@@ -9,7 +9,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/gitpancake/.latex-renderer" alt="MIT licence"></a>
 </p>
 
-Write your CV in markdown. Get a typeset PDF.
+Write your CV and cover letter in markdown. Get typeset PDFs.
 
 `cv-publish.py` turns a small markdown subset into LaTeX and compiles it with [Tectonic](https://tectonic-typesetting.github.io/). Your CV stays plain text you can diff and keep in git. The look lives in one file per template, so you can change the design without touching the words.
 
@@ -19,7 +19,7 @@ Write your CV in markdown. Get a typeset PDF.
 - **Live preview.** `--watch` re-renders each time you save.
 - **A page limit you can enforce.** `--pages 1` fails if the CV runs over or comes up short.
 
-**Contents:** [Quick start](#quick-start) · [Usage](#usage) · [Writing your CV](#writing-your-cv) · [Templates](#templates) · [How it works](#how-it-works) · [Extending it](#extending-it) · [Forking it](#forking-it) · [Tests](#tests)
+**Contents:** [Quick start](#quick-start) · [Usage](#usage) · [Writing your CV](#writing-your-cv) · [Writing a cover letter](#writing-a-cover-letter) · [Templates](#templates) · [How it works](#how-it-works) · [Extending it](#extending-it) · [Forking it](#forking-it) · [Tests](#tests)
 
 ## Quick start
 
@@ -73,11 +73,7 @@ cv-publish.py --watch [--template NAME] <cv.md> <out.pdf>
 # 17:42:08  1 page(s)  1.9s
 ```
 
-**Cover letters.** Everything after a `# Cover letters` heading is dropped. One file can hold a CV and its letters, and the PDF is the CV alone. A file that is only a letter (a name, a contact line, then paragraphs) renders as a letter. Use `--template letter` for it: 11pt text, one-inch side margins, and the same letterhead as `sb2nov`. Put the date on its own line and the role in a `## ` heading, which prints as the subject line. [`tests/fixtures/gallery-letter.md`](tests/fixtures/gallery-letter.md) is a full example.
-
-```sh
-~/.latex-renderer/cv-publish.py --template letter --pages 1 cover-letter.md cover-letter.pdf
-```
+**CV and letters in one file.** Everything after a `# Cover letters` heading is dropped, so the PDF is the CV alone. To render a letter, give it its own file. See [Writing a cover letter](#writing-a-cover-letter).
 
 ## Writing your CV
 
@@ -124,6 +120,52 @@ Things to know:
 
 For a full example, read [`tests/fixtures/gallery-cv.md`](tests/fixtures/gallery-cv.md). It is a made-up CV, and it is the one in the screenshots below.
 
+## Writing a cover letter
+
+A letter uses the same markdown. Render it with `--template letter`, which has the same letterhead as the default CV design, so the two look like a pair:
+
+```sh
+~/.latex-renderer/cv-publish.py --template letter --pages 1 cover-letter.md cover-letter.pdf
+```
+
+```markdown
+# Jane Example
+
+London · jane@example.com · janeexample.dev
+
+16 December 2026
+
+## Staff Engineer, Payments
+
+Dear Hiring Team,
+
+I am applying for the Staff Engineer role on the Payments team. I specialise in...
+
+Yours sincerely,
+
+Jane Example
+```
+
+The `## ` line prints as the subject line. Put a blank line between paragraphs. About 500 words fit on one page, and `--pages 1` fails if you go over.
+
+Three examples, all made up:
+
+<!-- letters:start -->
+
+| Product engineer | Short | Staff engineer |
+| :---: | :---: | :---: |
+| [![Product engineer cover letter](docs/screenshots/letter-product-engineer.png)](docs/screenshots/letter-product-engineer.png) | [![Short cover letter](docs/screenshots/letter-short.png)](docs/screenshots/letter-short.png) | [![Staff engineer cover letter](docs/screenshots/letter-staff-engineer.png)](docs/screenshots/letter-staff-engineer.png) |
+| [Markdown](tests/fixtures/letters/product-engineer.md) | [Markdown](tests/fixtures/letters/short.md) | [Markdown](tests/fixtures/letters/staff-engineer.md) |
+
+<!-- letters:end -->
+
+What the examples have in common:
+
+- **The first paragraph names the role and what you specialise in.** A reader who stops there still knows why you applied.
+- **Numbers come with both ends.** "From eleven clicks to two" says more than "80% faster".
+- **The posting is quoted, then answered.** Each quote sits next to work that matches it.
+- **Each piece of past work names the employer.**
+
 ## Templates
 
 Pick a design with `--template <name>`:
@@ -132,7 +174,7 @@ Pick a design with `--template <name>`:
 ~/.latex-renderer/cv-publish.py --template jake cv.md cv.pdf
 ```
 
-Click a screenshot to see it full size. The CVs are all the same markdown file. `letter` is for cover letters.
+Click a screenshot to see it full size. Every one is the same markdown file. The seventh template, `letter`, is for [cover letters](#writing-a-cover-letter).
 
 <!-- gallery:start -->
 
@@ -141,15 +183,10 @@ Click a screenshot to see it full size. The CVs are all the same markdown file. 
 | [![billryan template](docs/screenshots/billryan.png)](docs/screenshots/billryan.png) | [![jake template](docs/screenshots/jake.png)](docs/screenshots/jake.png) | [![latexcv-classic template](docs/screenshots/latexcv-classic.png)](docs/screenshots/latexcv-classic.png) |
 | [Source](https://github.com/billryan/resume) · MIT | [Source](https://github.com/jakegut/resume) · MIT | [Source](https://github.com/jankapunkt/latexcv) · MIT |
 
-| `letter` | `mcdowell` | `sb2nov` |
+| `mcdowell` | `sb2nov` | `simple` |
 | :---: | :---: | :---: |
-| [![letter template](docs/screenshots/letter.png)](docs/screenshots/letter.png) | [![mcdowell template](docs/screenshots/mcdowell.png)](docs/screenshots/mcdowell.png) | [![sb2nov template](docs/screenshots/sb2nov.png)](docs/screenshots/sb2nov.png) |
-| [Source](https://github.com/sb2nov/resume) · MIT | [Source](https://github.com/dnl-blkv/mcdowell-cv) · MIT | [Source](https://github.com/sb2nov/resume) · MIT |
-
-| `simple` |
-| :---: |
-| [![simple template](docs/screenshots/simple.png)](docs/screenshots/simple.png) |
-| [Source](https://github.com/zachscrivena/simple-resume-cv) · Unlicense |
+| [![mcdowell template](docs/screenshots/mcdowell.png)](docs/screenshots/mcdowell.png) | [![sb2nov template](docs/screenshots/sb2nov.png)](docs/screenshots/sb2nov.png) | [![simple template](docs/screenshots/simple.png)](docs/screenshots/simple.png) |
+| [Source](https://github.com/dnl-blkv/mcdowell-cv) · MIT | [Source](https://github.com/sb2nov/resume) · MIT | [Source](https://github.com/zachscrivena/simple-resume-cv) · Unlicense |
 
 <!-- gallery:end -->
 
