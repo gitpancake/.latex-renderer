@@ -13,7 +13,7 @@ from cv_latex import available_templates, template_preamble
 FIXTURE = ROOT / "tests" / "fixtures" / "sample-cv.md"
 GALLERY_FIXTURE = ROOT / "tests" / "fixtures" / "gallery-cv.md"
 LETTER_FIXTURE = ROOT / "tests" / "fixtures" / "sample-letter.md"
-GALLERY_LETTER_FIXTURE = ROOT / "tests" / "fixtures" / "gallery-letter.md"
+LETTERS = ROOT / "tests" / "fixtures" / "letters"
 HAS_TECTONIC = shutil.which("tectonic") and shutil.which("pdfinfo") and shutil.which("pdftotext")
 CV_TEMPLATES = ["billryan", "jake", "latexcv-classic", "mcdowell", "sb2nov", "simple"]
 EXPECTED = sorted([*CV_TEMPLATES, "letter"])
@@ -95,12 +95,21 @@ class TemplateRenderTests(unittest.TestCase):
     def test_letter_template_sets_a_full_letter_on_one_page_in_order(self):
         with tempfile.TemporaryDirectory() as workdir:
             out = Path(workdir) / "letter.pdf"
-            done = publish("--template", "letter", "--pages", "1", str(GALLERY_LETTER_FIXTURE), str(out))
+            done = publish("--template", "letter", "--pages", "1", str(LETTERS / "staff-engineer.md"), str(out))
             self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
             text = pdf_text(out)
         parts = ["Jane Example", "jane@example.com", "16 December 2026", "Staff Engineer, Payments", "Dear Hiring Team", "Yours sincerely"]
         positions = [text.index(part) for part in parts]
         self.assertEqual(positions, sorted(positions))
+
+    def test_every_example_letter_fits_one_page(self):
+        letters = sorted(LETTERS.glob("*.md"))
+        self.assertTrue(letters)
+        with tempfile.TemporaryDirectory() as workdir:
+            for letter in letters:
+                with self.subTest(letter=letter.name):
+                    done = publish("--template", "letter", "--pages", "1", str(letter), str(Path(workdir) / "o.pdf"))
+                    self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
     def test_default_template_is_sb2nov(self):
         with tempfile.TemporaryDirectory() as workdir:
