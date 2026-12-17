@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render tests/fixtures/gallery-cv.md under every template into docs/screenshots/<name>.png
+"""Render the gallery fixtures into docs/screenshots/<name>.png, one per template,
 and rewrite the README gallery between its markers.
 
     make-screenshots.py
@@ -17,7 +17,8 @@ sys.path.insert(0, str(ROOT))
 
 from cv_latex import available_templates, template_preamble
 
-FIXTURE = ROOT / "tests" / "fixtures" / "gallery-cv.md"
+FIXTURES = ROOT / "tests" / "fixtures"
+LETTER_TEMPLATE = "letter"
 SHOTS = ROOT / "docs" / "screenshots"
 README = ROOT / "README.md"
 START, END = "<!-- gallery:start -->", "<!-- gallery:end -->"
@@ -30,9 +31,13 @@ def notice_fields(name: str) -> tuple[str, str]:
     return field("Source"), field("Licence")
 
 
+def fixture_for(name: str) -> Path:
+    return FIXTURES / ("gallery-letter.md" if name == LETTER_TEMPLATE else "gallery-cv.md")
+
+
 def screenshot(name: str, workdir: Path) -> None:
     pdf = workdir / f"{name}.pdf"
-    subprocess.run([sys.executable, str(ROOT / "cv-publish.py"), "--template", name, str(FIXTURE), str(pdf)], check=True)
+    subprocess.run([sys.executable, str(ROOT / "cv-publish.py"), "--template", name, str(fixture_for(name)), str(pdf)], check=True)
     SHOTS.mkdir(parents=True, exist_ok=True)
     subprocess.run(["pdftoppm", "-png", "-r", "110", "-f", "1", "-l", "1", "-singlefile", str(pdf), str(SHOTS / name)], check=True)
 
