@@ -1,0 +1,32 @@
+%-------------------------
+% Cover letter in LaTeX
+% License : MIT
+% Letterhead adapted from https://github.com/sb2nov/resume by Sourabh Bajaj
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage[letterpaper,hmargin=1in,top=0.75in,bottom=0.75in]{geometry}
+\usepackage{fontspec}
+\usepackage[hidelinks]{hyperref}
+\usepackage[english]{babel}
+
+\pagestyle{empty}
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\parindent}{0pt}
+\clubpenalty=10000
+\widowpenalty=10000
+
+\newcommand{\cvname}[1]{{\centering\textbf{\fontsize{22}{26}\selectfont #1}\par}\vspace{4pt}}
+\newcommand{\cvcontact}[1]{{\centering\small #1\par}\vspace{6pt}\hrule height 0.4pt\vspace{16pt}}
+\newcommand{\cvsection}[1]{\textbf{#1}\par\vspace{9pt}}
+\newcommand{\cvparagraph}[1]{#1\par\vspace{9pt}}
+\newcommand{\cvrole}[2]{\cvparagraph{#1\if\relax\detokenize{#2}\relax\else\hfill #2\fi}}
+\newcommand{\cvdescriptor}[1]{\cvparagraph{\textit{#1}}}
+\newcommand{\cvbullet}[1]{{\leftskip=1.2em\hskip-1.2em\makebox[1.2em][l]{\textbullet}#1\par}\vspace{4pt}}
+\newcommand{\cvlead}[2]{\cvparagraph{\textbf{#1}#2}}
+\newcommand{\cvpagebreak}{\newpage}
+
+\begin{document}

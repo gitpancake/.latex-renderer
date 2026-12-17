@@ -14,7 +14,7 @@ Write your CV in markdown. Get a typeset PDF.
 `cv-publish.py` turns a small markdown subset into LaTeX and compiles it with [Tectonic](https://tectonic-typesetting.github.io/). Your CV stays plain text you can diff and keep in git. The look lives in one file per template, so you can change the design without touching the words.
 
 - **No LaTeX to write.** You write markdown. The LaTeX is generated.
-- **Six designs.** All single column, so applicant tracking systems read them safely.
+- **Six CV designs and a matching cover letter.** All single column, so applicant tracking systems read them safely.
 - **Nothing to `pip install`.** Three small Python files and the standard library.
 - **Live preview.** `--watch` re-renders each time you save.
 - **A page limit you can enforce.** `--pages 1` fails if the CV runs over or comes up short.
@@ -73,7 +73,11 @@ cv-publish.py --watch [--template NAME] <cv.md> <out.pdf>
 # 17:42:08  1 page(s)  1.9s
 ```
 
-**Cover letters.** Everything after a `# Cover letters` heading is dropped. One file can hold a CV and its letters, and the PDF is the CV alone. A file that is only a letter (a name, a contact line, then paragraphs) renders as a letter.
+**Cover letters.** Everything after a `# Cover letters` heading is dropped. One file can hold a CV and its letters, and the PDF is the CV alone. A file that is only a letter (a name, a contact line, then paragraphs) renders as a letter. Use `--template letter` for it: 11pt text, one-inch side margins, and the same letterhead as `sb2nov`. Put the date on its own line and the role in a `## ` heading, which prints as the subject line. [`tests/fixtures/gallery-letter.md`](tests/fixtures/gallery-letter.md) is a full example.
+
+```sh
+~/.latex-renderer/cv-publish.py --template letter --pages 1 cover-letter.md cover-letter.pdf
+```
 
 ## Writing your CV
 
@@ -128,7 +132,7 @@ Pick a design with `--template <name>`:
 ~/.latex-renderer/cv-publish.py --template jake cv.md cv.pdf
 ```
 
-Click a screenshot to see it full size. Every one is the same markdown file.
+Click a screenshot to see it full size. The CVs are all the same markdown file. `letter` is for cover letters.
 
 <!-- gallery:start -->
 
@@ -137,14 +141,19 @@ Click a screenshot to see it full size. Every one is the same markdown file.
 | [![billryan template](docs/screenshots/billryan.png)](docs/screenshots/billryan.png) | [![jake template](docs/screenshots/jake.png)](docs/screenshots/jake.png) | [![latexcv-classic template](docs/screenshots/latexcv-classic.png)](docs/screenshots/latexcv-classic.png) |
 | [Source](https://github.com/billryan/resume) · MIT | [Source](https://github.com/jakegut/resume) · MIT | [Source](https://github.com/jankapunkt/latexcv) · MIT |
 
-| `mcdowell` | `sb2nov` | `simple` |
+| `letter` | `mcdowell` | `sb2nov` |
 | :---: | :---: | :---: |
-| [![mcdowell template](docs/screenshots/mcdowell.png)](docs/screenshots/mcdowell.png) | [![sb2nov template](docs/screenshots/sb2nov.png)](docs/screenshots/sb2nov.png) | [![simple template](docs/screenshots/simple.png)](docs/screenshots/simple.png) |
-| [Source](https://github.com/dnl-blkv/mcdowell-cv) · MIT | [Source](https://github.com/sb2nov/resume) · MIT | [Source](https://github.com/zachscrivena/simple-resume-cv) · Unlicense |
+| [![letter template](docs/screenshots/letter.png)](docs/screenshots/letter.png) | [![mcdowell template](docs/screenshots/mcdowell.png)](docs/screenshots/mcdowell.png) | [![sb2nov template](docs/screenshots/sb2nov.png)](docs/screenshots/sb2nov.png) |
+| [Source](https://github.com/sb2nov/resume) · MIT | [Source](https://github.com/dnl-blkv/mcdowell-cv) · MIT | [Source](https://github.com/sb2nov/resume) · MIT |
+
+| `simple` |
+| :---: |
+| [![simple template](docs/screenshots/simple.png)](docs/screenshots/simple.png) |
+| [Source](https://github.com/zachscrivena/simple-resume-cv) · Unlicense |
 
 <!-- gallery:end -->
 
-Each template ports the look of an open-source CV to this renderer. No source files are copied. The source commit and the full licence text are in `templates/<name>/NOTICE`.
+Each CV template ports the look of an open-source CV to this renderer, and `letter` borrows the `sb2nov` letterhead. No source files are copied. The source commit and the full licence text are in `templates/<name>/NOTICE`.
 
 ## How it works
 
@@ -163,7 +172,7 @@ flowchart LR
 3. The template's `preamble.tex` goes on top. It defines what each macro looks like.
 4. `cv-publish.py` hands the result to Tectonic in a temporary folder, copies the PDF out, and counts its pages with `pdfinfo`.
 
-The Python decides what each line *is*. The preamble decides how it *looks*. That split is why six templates can share one parser.
+The Python decides what each line *is*. The preamble decides how it *looks*. That split is why every template can share one parser.
 
 | File | Job |
 | --- | --- |
@@ -199,7 +208,7 @@ Open `templates/<name>/preamble.tex`. Page size, margins and fonts are set at th
 1. Copy a folder: `cp -r templates/sb2nov templates/mine`.
 2. Edit `templates/mine/preamble.tex`. It must define all nine macros above and end with `\begin{document}`.
 3. Write `templates/mine/NOTICE`. It needs a `Source:` line with a GitHub URL, a `Source commit:` line, a `Licence:` line, and the licence text of the design you ported.
-4. Add the name to `EXPECTED` in `tests/test_templates.py`.
+4. Add the name to `CV_TEMPLATES` in `tests/test_templates.py`.
 5. Run the tests. They render the sample CV under your template and check it fits one page.
 6. Run `./make-screenshots.py` to add it to the gallery. This needs `pdftoppm`, which comes with poppler.
 

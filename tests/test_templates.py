@@ -13,8 +13,10 @@ from cv_latex import available_templates, template_preamble
 FIXTURE = ROOT / "tests" / "fixtures" / "sample-cv.md"
 GALLERY_FIXTURE = ROOT / "tests" / "fixtures" / "gallery-cv.md"
 LETTER_FIXTURE = ROOT / "tests" / "fixtures" / "sample-letter.md"
+GALLERY_LETTER_FIXTURE = ROOT / "tests" / "fixtures" / "gallery-letter.md"
 HAS_TECTONIC = shutil.which("tectonic") and shutil.which("pdfinfo") and shutil.which("pdftotext")
-EXPECTED = ["billryan", "jake", "latexcv-classic", "mcdowell", "sb2nov", "simple"]
+CV_TEMPLATES = ["billryan", "jake", "latexcv-classic", "mcdowell", "sb2nov", "simple"]
+EXPECTED = sorted([*CV_TEMPLATES, "letter"])
 SOURCE_ORDER = ["Jane Example", "Experience", "Staff Engineer", "Education", "Skills", "Talks", "Languages"]
 
 
@@ -53,10 +55,10 @@ class TemplateFolderTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_TECTONIC, "needs tectonic, pdfinfo and pdftotext")
 class TemplateRenderTests(unittest.TestCase):
-    def test_every_template_renders_the_fixture_in_source_order_on_the_same_page_count(self):
+    def test_every_cv_template_renders_the_fixture_in_source_order_on_the_same_page_count(self):
         with tempfile.TemporaryDirectory() as workdir:
             pages = {}
-            for name in available_templates():
+            for name in CV_TEMPLATES:
                 with self.subTest(template=name):
                     out = Path(workdir) / f"{name}.pdf"
                     done = publish("--template", name, str(FIXTURE), str(out))
@@ -68,9 +70,9 @@ class TemplateRenderTests(unittest.TestCase):
                     self.assertEqual(positions, sorted(positions))
             self.assertEqual(len(set(pages.values())), 1, pages)
 
-    def test_gallery_fixture_fits_one_page_under_every_template(self):
+    def test_gallery_fixture_fits_one_page_under_every_cv_template(self):
         with tempfile.TemporaryDirectory() as workdir:
-            for name in available_templates():
+            for name in CV_TEMPLATES:
                 with self.subTest(template=name):
                     done = publish("--template", name, str(GALLERY_FIXTURE), str(Path(workdir) / f"{name}.pdf"))
                     self.assertEqual(done.returncode, 0, done.stderr)
@@ -89,6 +91,16 @@ class TemplateRenderTests(unittest.TestCase):
                     done = publish("--template", name, str(LETTER_FIXTURE), str(out))
                     self.assertEqual(done.returncode, 0, done.stderr)
                     self.assertIn("\u201ca quoted phrase\u201d", pdf_text(out))
+
+    def test_letter_template_sets_a_full_letter_on_one_page_in_order(self):
+        with tempfile.TemporaryDirectory() as workdir:
+            out = Path(workdir) / "letter.pdf"
+            done = publish("--template", "letter", "--pages", "1", str(GALLERY_LETTER_FIXTURE), str(out))
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            text = pdf_text(out)
+        parts = ["Jane Example", "jane@example.com", "16 December 2026", "Staff Engineer, Payments", "Dear Hiring Team", "Yours sincerely"]
+        positions = [text.index(part) for part in parts]
+        self.assertEqual(positions, sorted(positions))
 
     def test_default_template_is_sb2nov(self):
         with tempfile.TemporaryDirectory() as workdir:
